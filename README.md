@@ -51,6 +51,7 @@ workflows read for context. Read-only toward external systems.
 | `code-review` | Self-review checklist: correctness, hygiene, conventions, security, tests |
 | `testing-patterns` | What to test, red-green loop, good-test criteria, doubles, levels |
 | `coding-standards` | Naming, module design, OOP boundaries, errors — when project rules are silent |
+| `unslop` | Strip AI slop from code, docs, comments, messages — preserving meaning/behavior |
 
 ### Primitives (model-invoked adapters, `skills/primitives/`)
 
@@ -74,7 +75,7 @@ workflows read for context. Read-only toward external systems.
 Thin slash-command launchers for the user-invoked skills, installed into `~/.cursor/commands/`:
 
 `/morning` `/plan-ticket` `/implement` `/review-followup` `/review-all` `/ship` `/learn`
-`/setup-skills`
+`/setup-skills` `/unslop`
 
 Each just loads its skill and passes trailing text as the task input. Trigger phrases keep
 working too — commands are a convenience, not a requirement.

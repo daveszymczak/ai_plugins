@@ -34,6 +34,8 @@ they are the baseline — check against them first.
 - No leftover debug code, commented-out blocks, stray TODOs, unused imports
 - No drive-by changes unrelated to the task — split them out
 - New code matches the naming and structure of its neighbors
+- No AI slop: comment noise, defensive bloat, premature helpers — the `unslop` skill has
+  the full catalog; apply it to the diff when generated code smells generated
 
 **Conventions**
 - Follows project patterns (read a neighboring file if unsure)
