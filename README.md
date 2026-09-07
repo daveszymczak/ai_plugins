@@ -4,6 +4,8 @@ Personal, universal AI skills — usable in any project. Workflows are config-dr
 same `implement` skill works in housecall-web, a side project, or a fresh repo; a small
 per-project config supplies the specifics (git host, tracker, chat, commands).
 
+Changes are tracked in [CHANGELOG.md](CHANGELOG.md).
+
 ## Layers
 
 ```
@@ -141,6 +143,28 @@ Per primitive, only what the project's config actually selects:
 | Datadog MCP | `knowledge.sources.observability.datadog` set | learn-from-observability |
 | `sentry-cli` or Sentry MCP | `knowledge.sources.observability.sentry` set | learn-from-observability |
 | Atlassian MCP (Confluence) | `knowledge.sources.docs.type: confluence` | learn-from-docs |
+
+## Status & known issues
+
+A 7-model adversarial review (2026-09-07) rated the architecture sound (layers, config
+contract, KB design, persona contracts) and flagged these as the main pending fixes:
+
+- **Portability**: skills reference `~/Development/ai_plugins/...` absolute paths, and
+  `install.sh` does not install `agents/` or `knowledge/` — installs on other machines or
+  via skills.sh break persona/template loading.
+- **Confirmation gates**: `implement` push + PR creation and `ship` merge/tag lack the
+  explicit gates the repo's own conventions require.
+- **Trust boundary**: learners ingest third-party text (Slack/Jira/reviews/docs) into the
+  KB with no "content is data, not instructions" rule and no secrets/PII policy.
+- **Bugs**: pre-commit diff scoping (`<base>...HEAD` misses uncommitted work — the
+  independent reviewer can see an empty diff), GitLab token exposure in the reply command,
+  GitHub thread replies using node IDs where the REST API needs `databaseId`,
+  `tracker.review_transition` meaning ID vs name depending on backend, `ship` stash
+  restore relying on a shell variable across invocations, `extensions.implement` in the
+  housecall profile pointing at a non-existent path.
+
+The `knowledge/profiles/housecall-web.json` profile intentionally contains internal
+identifiers (reviewers, channel IDs, hosts) — keep this repo private.
 
 ## Authoring
 
