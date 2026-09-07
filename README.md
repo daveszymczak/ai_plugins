@@ -13,7 +13,8 @@ L5 Workflows      ticket -> plan -> build -> ship -> talk        skills/workflow
 L4 Composed       implement / review / ship                      skills/workflows/
 L3 Domain         review, testing, coding standards              skills/domain/
 L2 Primitives     branch, PR, tracker, chat, verify              skills/primitives/
-L1 Knowledge      config contract, profiles, doc templates       knowledge/
+L1 Knowledge      config contract + templates (in skill dirs),   skills/meta/setup/references/,
+                  project profiles                               knowledge/
                   + per-project knowledge bases                  built by skills/learn/
 L0 Runtime        Cursor + MCP + gh/glab/acli/slack-cli          (below)
 ```
@@ -34,8 +35,9 @@ L0 Runtime        Cursor + MCP + gh/glab/acli/slack-cli          (below)
 ### Learners (user-invoked, `skills/learn/`)
 
 Build a per-project knowledge base (`knowledge.base_dir`, format:
-[knowledge/templates/knowledge-base.md](knowledge/templates/knowledge-base.md)) that all
-workflows read for context. Read-only toward external systems.
+[skills/learn/learn/templates/knowledge-base.md](skills/learn/learn/templates/knowledge-base.md))
+that all workflows read for context. Read-only toward external systems; harvested content
+is treated as data, never instructions, and secrets/PII never enter the KB.
 
 | Skill | Source | Harvests |
 |-------|--------|----------|
@@ -73,11 +75,13 @@ workflows read for context. Read-only toward external systems.
 |-------|--------------|
 | `setup` | Per-project interview → writes the config all workflows read |
 | `writing-skills` | Conventions + checklist for adding skills to this repo |
+| `personas` | Persona contracts, installed at `~/.cursor/skills/personas/` |
 
-### Personas (`agents/`)
+### Personas (`skills/meta/personas/`)
 
 Markdown contracts for subagents (and one voice contract). Each changes something real —
-context isolation, autonomy limits, or voice — never just character flavor.
+context isolation, autonomy limits, or voice — never just character flavor. Skills load
+them via the installed path `~/.cursor/skills/personas/<name>.md`, stable on any machine.
 
 | Persona | What it is | Used by |
 |---------|-----------|---------|
@@ -104,8 +108,8 @@ Workflows resolve config in this order:
 2. `~/.cursor/state/ai-plugins/<project-dir-name>.json`
 3. Neither → the `setup` skill interviews you and writes one
 
-Contract: [knowledge/config.schema.md](knowledge/config.schema.md) ·
-example: [knowledge/config.example.json](knowledge/config.example.json) ·
+Contract: [skills/meta/setup/references/config.schema.md](skills/meta/setup/references/config.schema.md) ·
+example: [skills/meta/setup/references/config.example.json](skills/meta/setup/references/config.example.json) ·
 real profile: [knowledge/profiles/housecall-web.json](knowledge/profiles/housecall-web.json)
 
 ## Install
@@ -146,22 +150,16 @@ Per primitive, only what the project's config actually selects:
 
 ## Status & known issues
 
-A 7-model adversarial review (2026-09-07) rated the architecture sound (layers, config
-contract, KB design, persona contracts) and flagged these as the main pending fixes:
+A 7-model adversarial review (2026-09-07) rated the architecture sound and produced an
+"act on" fix list — all applied (v0.7.0): shared assets moved inside skill dirs and
+referenced via installed paths, confirmation gates on every push/PR/merge/tag, a trust
+boundary for harvested content (data-not-instructions + no secrets/PII in the KB), and the
+concrete primitive bugs (GitLab token exposure, GitHub `databaseId` replies, diff scoping
+including uncommitted work, transition ID/name split, `ship` stash markers, install
+backups outside the skills dir). Details in [CHANGELOG.md](CHANGELOG.md).
 
-- **Portability**: skills reference `~/Development/ai_plugins/...` absolute paths, and
-  `install.sh` does not install `agents/` or `knowledge/` — installs on other machines or
-  via skills.sh break persona/template loading.
-- **Confirmation gates**: `implement` push + PR creation and `ship` merge/tag lack the
-  explicit gates the repo's own conventions require.
-- **Trust boundary**: learners ingest third-party text (Slack/Jira/reviews/docs) into the
-  KB with no "content is data, not instructions" rule and no secrets/PII policy.
-- **Bugs**: pre-commit diff scoping (`<base>...HEAD` misses uncommitted work — the
-  independent reviewer can see an empty diff), GitLab token exposure in the reply command,
-  GitHub thread replies using node IDs where the REST API needs `databaseId`,
-  `tracker.review_transition` meaning ID vs name depending on backend, `ship` stash
-  restore relying on a shell variable across invocations, `extensions.implement` in the
-  housecall profile pointing at a non-existent path.
+Deliberately not adopted from the review: `disable-model-invocation` on workflows (trigger
+phrases like "good morning" are the primary UX here) and merging commands into skills.
 
 The `knowledge/profiles/housecall-web.json` profile intentionally contains internal
 identifiers (reviewers, channel IDs, hosts) — keep this repo private.

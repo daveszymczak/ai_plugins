@@ -10,7 +10,7 @@ description: >-
 # Learn From Code
 
 Read the codebase and git history; write durable findings into the knowledge base
-(`knowledge.base_dir`, format per `~/Development/ai_plugins/knowledge/templates/knowledge-base.md`).
+(`knowledge.base_dir`, format per `~/.cursor/skills/learn/templates/knowledge-base.md`).
 
 ## What to harvest
 

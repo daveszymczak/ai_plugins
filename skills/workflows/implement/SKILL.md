@@ -20,10 +20,12 @@ skill). Keys used: `source_control.*`, `review.*`, `tracker.*`, `chat.*`, `verif
 `knowledge.*`, `extensions.implement`.
 
 If `extensions.implement` lists any skills, load them now — they add mandatory
-project/company steps (e.g. production-change prereview) on top of this flow.
+project/company steps (e.g. production-change prereview) on top of this flow. If a listed
+skill path does not exist, **stop and tell the user** — never silently skip a mandatory
+extension.
 
 **Headless mode**: when this workflow runs as a background/parallel subagent (no user to
-answer gates), apply the autonomy contract in `~/Development/ai_plugins/agents/builder.md`
+answer gates), apply the autonomy contract in `~/.cursor/skills/personas/builder.md`
 — it replaces the confirmation gates and stops before push/PR/chat/tracker.
 
 ---
@@ -80,9 +82,13 @@ Repeat until everything passes.
 2. **Verify** using the `verify` skill: lint → typecheck → tests → extra checks, scoped to
    changed files. Fix and re-run until green. **Do not proceed with failing checks.**
 3. **Independent review** (recommended for non-trivial changes): spawn a subagent with
-   `~/Development/ai_plugins/agents/reviewer.md` as its persona, giving it only the diff
-   (`git diff <base>...HEAD`), the ticket, and paths to `knowledge.rules_dir` +
-   `conventions.md` — NOT this conversation. Address blocking findings, loop back to step 2.
+   `~/.cursor/skills/personas/reviewer.md` as its persona. Write the full diff —
+   **including uncommitted work** — to a file first
+   (`git diff "origin/<default_branch>" > "$(mktemp -t review-diff)"`; two-dot form diffs
+   against the working tree, so staged and unstaged changes are covered). Give the subagent
+   only: that diff file, the ticket, the project config path, and paths to
+   `knowledge.rules_dir` + the KB's `conventions.md` and `codebase.md` — NOT this
+   conversation. Address blocking findings, loop back to step 2.
 
 ---
 
@@ -96,18 +102,23 @@ Multiple commits are fine when work is logically separable.
 
 ## Phase 5: Push & Create PR/MR
 
-### 5.1 Push
-
-Via the `source-control` skill (`git push -u origin HEAD`).
-
-### 5.2 Generate the description
+### 5.1 Generate the description
 
 Template: `review.pr_template` if set, else [templates/pr-description.md](templates/pr-description.md).
-Fill every variable; testing steps follow the format below.
+Fill every variable; testing steps follow the format below. If the template contains
+checklists, check only items actually done in this session (e.g. tests written/run) —
+never pre-check the rest.
 
-### 5.3 Create
+### 5.2 Gate: confirm push + PR
 
-Use the `pull-request` skill: create against the target branch with `review.reviewers`,
+Show the user: `git log --oneline <base>..HEAD`, `git diff --stat <base>..HEAD`, the
+target branch, the PR/MR title, and the description. Ask to confirm pushing and creating
+the PR/MR. **DO NOT proceed without confirmation.**
+
+### 5.3 Push and create
+
+Push via the `source-control` skill (`git push -u origin HEAD`), then use the
+`pull-request` skill: create against the target branch with `review.reviewers`,
 `review.labels`, and `review.assignee` from config, then apply the full description.
 
 ### 5.4 Extension steps
@@ -117,8 +128,9 @@ prereview) before announcing.
 
 ### 5.5 Transition the ticket
 
-If the tracker supports it (`tracker.review_transition` set), use the `tracker` skill to
-move the ticket to review. Failure here is logged, never blocking.
+If the tracker supports it (`tracker.review_transition_id` or `tracker.review_status`
+set), use the `tracker` skill to move the ticket to review. Failure here is logged,
+never blocking.
 
 ### 5.6 Summary
 

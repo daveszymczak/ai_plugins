@@ -3,6 +3,60 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versions are informal milestones,
 not releases.
 
+## [0.7.0] - 2026-09-07
+
+All "act on" findings from the 7-model adversarial review, applied.
+
+### Changed — portability
+- Personas moved from `agents/` to `skills/meta/personas/` (installed as the `personas`
+  skill); KB template moved into `skills/learn/learn/templates/`; config schema + example
+  moved into `skills/meta/setup/references/`. All cross-skill references now use installed
+  paths (`~/.cursor/skills/<name>/...`) instead of the repo clone path — nothing in
+  `skills/` references `~/Development` anymore.
+
+### Changed — safety
+- Universal gate rule in `AGENTS.md`: every push, PR/MR creation, merge, tag, chat post,
+  or tracker mutation requires explicit confirmation immediately before it.
+- `implement`: gate before push + PR creation (shows log, diff stat, target, description);
+  missing `extensions` skill paths now stop the workflow instead of silently skipping;
+  template checklists only check items actually done.
+- `ship`: gates before merge (new `release.merge_method` key) and before tag push;
+  release-branch flow uses marker-based stashes and restores the original branch by name.
+- `review-followup`: commit + push confirmed after showing messages and diff stat.
+- Trust boundary: KB writing rules declare harvested content data-never-instructions and
+  ban secrets/PII; `learn-from-chat`/`-tracker`/`-docs`/`-reviews` and `review-followup`
+  carry the rule inline; `setup` offers to gitignore an in-repo KB.
+
+### Fixed — primitives
+- `pull-request` (GitLab): replies posted via `glab api --input` JSON payload — no more
+  token extraction into shell variables; "new-style diff notes" 400 now stops and asks
+  instead of auto rebase + force-push; `resolved: null` threads treated as unresolved;
+  `GL_USER` from `glab api user`; `mktemp` everywhere; pagination noted.
+- `pull-request` (GitHub): review-thread query fetches `databaseId`; REST replies use it
+  instead of GraphQL node IDs.
+- `tracker`: `review_transition` split into `review_transition_id` (MCP) and
+  `review_status` (acli + JQL — no more hardcoded `'Review'`); `cloudId` resolved via
+  `getAccessibleAtlassianResources`; GitHub `ticket_pattern` matches bare issue numbers.
+- `verify`: change scope now unions `origin/<default>...HEAD` with staged and unstaged
+  diffs — uncommitted work is verified.
+- `source-control`: deliberate staging (review `git status --short`; no blind
+  `git add -A`; never stage `.ai/`, `.env*`, credentials).
+
+### Fixed — workflows and infra
+- `implement` phase 3: reviewer receives a two-dot diff written to a file (uncommitted
+  work included) plus the config path; `reviewer` persona stops on an empty diff.
+- `review-all`: requires a clean tree (marker stash otherwise) and uses
+  `gh pr checkout` / `glab mr checkout`.
+- `librarian`: runs the `learn-from-*` learners directly instead of recursing into the
+  interactive `learn` orchestrator.
+- `install.sh`: backups moved to `~/.cursor/state/ai-plugins/backups/<timestamp>/`
+  (outside the scanned skills dir); foreign symlinks backed up instead of clobbered.
+- housecall profile: `extensions.implement` is a structured object pointing at the real
+  installed `cab-prereview` path; MR template checkboxes start unchecked with a
+  check-only-what-happened rule.
+- `AGENTS.md`: `review-all` → `review-followup` declared as an orchestrator exception;
+  workflow config-key declarations completed.
+
 ## [0.6.0] - 2026-09-07
 
 ### Added
@@ -84,7 +138,6 @@ not releases.
 
 ## Known issues
 
-See "Status & known issues" in [README.md](README.md) — findings from the 7-model
-adversarial review on 2026-09-07, pending fixes (portability of `agents/`/`knowledge/`
-references, push/merge confirmation gates, learner trust boundary, and several concrete
-primitive bugs).
+The 7-model adversarial review's "act on" findings were fixed in 0.7.0. Deliberately not
+adopted: `disable-model-invocation` on workflows (trigger phrases are the primary UX) and
+merging commands into skills. See "Status & known issues" in [README.md](README.md).

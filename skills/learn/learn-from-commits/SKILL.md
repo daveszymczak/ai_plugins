@@ -12,7 +12,7 @@ description: >-
 
 Mine git history for durable knowledge about implementation evolution and decisions; write
 it into the knowledge base (`knowledge.base_dir`, format per
-`~/Development/ai_plugins/knowledge/templates/knowledge-base.md`). Local and read-only —
+`~/.cursor/skills/learn/templates/knowledge-base.md`). Local and read-only —
 no network needed.
 
 ## Config

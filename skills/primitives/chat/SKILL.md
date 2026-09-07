@@ -26,7 +26,7 @@ posts must go through the CLI.
 cd "$SLACK_CLI_DIR" && bin/slack_message "<channel>" "MESSAGE"
 ```
 
-Message conventions: compose per `~/Development/ai_plugins/agents/ghostwriter.md` (human
+Message conventions: compose per `~/.cursor/skills/personas/ghostwriter.md` (human
 voice, Slack mrkdwn links `<url|text>`, no em dashes, varied openers), with the project's
 `chat.language_note` (greeting style, language) layered on top.
 

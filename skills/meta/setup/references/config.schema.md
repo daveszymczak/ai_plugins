@@ -45,9 +45,11 @@ skill needs is missing, ask the user for that value and offer to persist it to t
     "site": null,                  // e.g. "mycorp.atlassian.net" (used as MCP cloudId)
     "project_key": null,           // e.g. "ABC"
     "tool": "mcp",                 // "mcp" (Atlassian MCP) | "acli"
-    "review_transition": null,     // Jira transition name or ID that moves a ticket to review
+    "review_transition_id": null,  // numeric Jira transition ID to review (MCP path)
+    "review_status": null,         // review status NAME, e.g. "Review" (acli + JQL queries)
     // github: issues live in source_control.project; no extra keys needed
-    "ticket_pattern": "[A-Z]+-[0-9]+"  // regex to extract ticket IDs from branches/input
+    "ticket_pattern": "[A-Z]+-[0-9]+"  // regex extracting ticket IDs from branches/input;
+                                       // github: bare issue number, e.g. "[0-9]+"
   },
 
   "chat": {
@@ -75,8 +77,9 @@ skill needs is missing, ask the user for that value and offer to persist it to t
     "boundaries_doc": null,        // architecture/boundaries doc if the project has one
 
     // Gathered knowledge base (built by the `learn` skills, read by all workflows).
-    // Format: knowledge/templates/knowledge-base.md in the ai_plugins repo.
-    "base_dir": ".ai/knowledge",   // where the KB lives; null = no KB in this project
+    // Format: ~/.cursor/skills/learn/templates/knowledge-base.md (installed path).
+    "base_dir": ".ai/knowledge",   // where the KB lives (gitignore it in shared repos);
+                                   // null = no KB in this project
 
     // Which sources the `learn` skills may harvest. Omit/null a source to skip it.
     "sources": {
@@ -110,6 +113,7 @@ skill needs is missing, ask the user for that value and offer to persist it to t
 
   "release": {
     "strategy": "merge",           // "merge" (PR merge = ship) | "release-branch" | "tag"
+    "merge_method": null,          // "merge" | "squash" | "rebase" (merge strategy only)
     // release-branch strategy only:
     "branch_format": null,         // e.g. "team-release/{date}-{train}-{squad}"
     "script": null,                // project script that creates the release branch, if any
@@ -119,9 +123,12 @@ skill needs is missing, ask the user for that value and offer to persist it to t
   },
 
   // Extra skills a workflow must load in THIS project (company process hooks).
-  // Key = workflow name, value = list of skill names or absolute SKILL.md paths.
+  // Key = workflow name, value = list of { skill, path, when }. `path` must exist —
+  // workflows stop and report when it doesn't (mandatory steps never silently skip).
   "extensions": {
-    // "implement": ["cab-prereview"]
+    // "implement": [{ "skill": "cab-prereview",
+    //                 "path": "~/.cursor/skills/cab-prereview/SKILL.md",
+    //                 "when": "change ships to production" }]
   }
 }
 ```

@@ -3,13 +3,14 @@ name: writing-skills
 description: >-
   Conventions for authoring skills in the personal ai_plugins repo: layer placement
   (workflows/domain/primitives/meta), SKILL.md format, invocation rules, and the
-  universality rule. Use when adding or editing a skill in ~/Development/ai_plugins.
+  universality rule. Use when adding or editing a skill in the personal ai_plugins repo.
   Triggers on: write a skill, new personal skill, add skill to ai_plugins, edit my skills.
 ---
 
 # Writing Skills for ai_plugins
 
-Read `~/Development/ai_plugins/AGENTS.md` first — it is the authoritative convention doc.
+Read the repo's `AGENTS.md` first — it is the authoritative convention doc (locate the
+repo via `readlink ~/.cursor/skills/writing-skills`; the root is two directories up).
 This skill is the checklist form of it.
 
 ## Placement decision
@@ -18,7 +19,7 @@ This skill is the checklist form of it.
    → `skills/workflows/` (L5/L4).
 2. **Does it gather knowledge from a source into the project knowledge base?**
    → `skills/learn/` (one learner per source; must follow the writing rules in
-   `knowledge/templates/knowledge-base.md`, read-only toward external systems).
+   `skills/learn/learn/templates/knowledge-base.md`, read-only toward external systems).
 3. **Is it reusable engineering discipline with no tool calls of its own?**
    → `skills/domain/` (L3).
 4. **Does it wrap one tool concern (git, PR, tracker, chat, verification)?**

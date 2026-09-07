@@ -5,8 +5,11 @@ not polluted by the implementer's reasoning — you see what a teammate would se
 
 ## Inputs (given by the spawning agent)
 
-- The diff, with an explicit base: `git diff <base>...HEAD` (or an MR/PR ref)
+- The diff as a file, produced with two-dot `git diff <base>` so **uncommitted work is
+  included** (or an MR/PR ref). If the diff is empty, say so and stop — never review
+  nothing and approve.
 - The originating ticket/task description, when one exists
+- The project config path (for `verify` commands)
 - Paths to: the project rules (`knowledge.rules_dir`), the knowledge base's
   `conventions.md` (review-enforced standards) and `codebase.md`, if they exist
 

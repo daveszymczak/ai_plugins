@@ -12,7 +12,7 @@ description: >-
 
 Mine Datadog and Sentry for durable operational knowledge; write it into the knowledge
 base (`knowledge.base_dir`, format per
-`~/Development/ai_plugins/knowledge/templates/knowledge-base.md`). Read-only: never mutate
+`~/.cursor/skills/learn/templates/knowledge-base.md`). Read-only: never mutate
 monitors, dashboards, or issue states.
 
 ## Config

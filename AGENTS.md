@@ -2,7 +2,13 @@
 
 This repo is a personal, universal set of AI skills. Skills here must work in **any project** —
 never hard-code a company, repo, tracker site, chat channel, or user name into a skill.
-All project-specific values come from the per-project config (see `knowledge/config.schema.md`).
+All project-specific values come from the per-project config
+(see `skills/meta/setup/references/config.schema.md`).
+
+**Portability rule:** skills must never reference this repo's clone path. Shared assets
+(personas, templates, references) live *inside* a skill directory and are referenced either
+relatively or via the installed path `~/.cursor/skills/<name>/...`, which is stable on any
+machine after `install.sh`.
 
 ## Layer model
 
@@ -12,7 +18,7 @@ All project-specific values come from the per-project config (see `knowledge/con
 | L5→L1 Learners | `skills/learn/` | Knowledge-gathering workflows that build each project's L1 knowledge base |
 | L3 Domain skills | `skills/domain/` | Universal engineering discipline (review, testing, standards) |
 | L2 Primitive skills | `skills/primitives/` | Model-invoked tool adapters (git, PR, tracker, chat, verify) |
-| L1 Knowledge | `knowledge/` | Config contract, project profiles, doc templates. Per-project knowledge bases live in each project (`knowledge.base_dir`), built by the learners |
+| L1 Knowledge | `knowledge/` | Project profiles and doc templates (config contract lives in `skills/meta/setup/references/`). Per-project knowledge bases live in each project (`knowledge.base_dir`), built by the learners |
 | L0 Runtime | documented in `README.md` | CLIs/MCPs each primitive needs (`gh`, `glab`, `acli`, `slack-cli`) |
 
 `skills/meta/` holds skills about this system itself (`setup`, `writing-skills`).
@@ -22,23 +28,25 @@ one per user-invoked skill, frontmatter `description` (quote it — YAML), body 
 trailing text is the input". No logic in commands; logic lives in skills. Adding a
 user-invoked skill → add its command.
 
-`agents/` holds persona definitions (`reviewer`, `ghostwriter`, `librarian`, `builder`) —
-markdown contracts loaded into a subagent's context (or, for `ghostwriter`, into the current
-one). **A persona earns its existence only when it changes context isolation, tool limits,
-voice, or autonomy** — never as a character wrapper around an existing skill. Personas
-named as roles a human team would recognize. Each defines: inputs it receives, its
-contract (what it may/may not do), and its output format. Skills reference personas by
-path; personas may reference skills but never duplicate their logic.
+`skills/meta/personas/` holds persona definitions (`reviewer`, `ghostwriter`, `librarian`,
+`builder`) — markdown contracts loaded into a subagent's context (or, for `ghostwriter`,
+into the current one), installed at `~/.cursor/skills/personas/<name>.md`. **A persona earns
+its existence only when it changes context isolation, tool limits, voice, or autonomy** —
+never as a character wrapper around an existing skill. Personas named as roles a human team
+would recognize. Each defines: inputs it receives, its contract (what it may/may not do),
+and its output format. Skills reference personas by installed path; personas may reference
+skills but never duplicate their logic.
 
 ## Invocation rules
 
 - **Workflows** are user-invoked. They orchestrate: they may invoke domain skills and
   primitives (by name: "use the `pull-request` skill"), but never another workflow —
-  they may only *hand off* to one as a suggested next action.
-- **Learners** (`skills/learn/`) follow workflow rules, with one exception: the `learn`
-  orchestrator invokes the `learn-from-*` learners. All learners are read-only toward
+  they may only *hand off* to one as a suggested next action. Declared orchestrator
+  exceptions: `learn` invokes the `learn-from-*` learners; `review-all` runs the
+  `review-followup` flow per PR/MR.
+- **Learners** (`skills/learn/`) follow workflow rules. All learners are read-only toward
   external systems and write only into the project's knowledge base
-  (format: `knowledge/templates/knowledge-base.md`).
+  (format: `skills/learn/learn/templates/knowledge-base.md`).
 - **Domain skills and primitives** are model-invoked. The agent reaches for them when the
   task fits, or a workflow references them.
 - **Primitives never invoke other skills.** They read config, run their tool, return results.
@@ -61,6 +69,11 @@ Body conventions:
 - Workflows that touch config start with a **Config** section: which keys they read and the
   instruction to resolve config first (see below).
 - Keep confirmation gates explicit and mandatory (`**DO NOT proceed without confirmation.**`).
+- **Universal gate rule:** any push, PR/MR creation, merge, tag, chat post, or tracker
+  mutation requires an explicit user confirmation immediately before it. Every skill that
+  performs one inherits this rule; only a declared headless contract
+  (`~/.cursor/skills/personas/builder.md`) may replace gates — and it forbids those actions
+  entirely.
 - Supporting files (templates, references) live next to the SKILL.md and are linked relatively.
 - Be technical and concise. No filler.
 
@@ -80,7 +93,8 @@ project, and a brand-new repo. Test every edit against that bar:
 2. `~/.cursor/state/ai-plugins/<project-dir-name>.json` (machine-local).
 3. Neither exists → run the `setup` skill (`skills/meta/setup/SKILL.md`) to create one.
 
-Schema: `knowledge/config.schema.md`. Example: `knowledge/config.example.json`.
+Schema: `skills/meta/setup/references/config.schema.md`. Example:
+`skills/meta/setup/references/config.example.json`.
 Real profile: `knowledge/profiles/housecall-web.json`.
 
 ## Do not

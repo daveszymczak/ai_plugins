@@ -50,11 +50,17 @@ Review-fix commits may append context on a second line: `Addresses review from @
 
 ## Commit and push
 
+Stage deliberately — review before blanket-adding:
+
 ```bash
-git add -A        # or stage selectively if some files shouldn't ship
+git status --short          # review what would ship; watch for untracked strays
+git add <files the task touched>   # git add -A only after confirming the untracked list
 git commit -m "<message>"
 git push -u origin HEAD
 ```
+
+Never stage local-only artifacts: `.ai/` state, editor configs, `.env*`, credentials,
+scratch files. When `git status` shows untracked files you didn't create, ask.
 
 - Multiple commits are fine when work is logically separable; unrelated fixes get separate commits.
 - Force pushes only with `--force-with-lease`, only after a rebase the user asked for.

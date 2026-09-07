@@ -17,7 +17,8 @@ SKILLS_SRC="$REPO_DIR/skills"
 COMMANDS_SRC="$REPO_DIR/commands"
 TARGET_DIR="${CURSOR_SKILLS_DIR:-$HOME/.cursor/skills}"
 COMMANDS_TARGET="${CURSOR_COMMANDS_DIR:-$HOME/.cursor/commands}"
-BACKUP_DIR="$TARGET_DIR/.backup-pre-ai-plugins"
+# Backups live OUTSIDE the skills dir so Cursor never scans them as skills.
+BACKUP_DIR="$HOME/.cursor/state/ai-plugins/backups/$(date +%Y%m%d-%H%M%S)"
 
 cmd="${1:-install}"
 
@@ -42,11 +43,16 @@ case "$cmd" in
 
       dest="$TARGET_DIR/$name"
       if [[ -L "$dest" ]]; then
-        rm "$dest"                       # refresh existing symlink
+        if [[ "$(readlink "$dest")" == "$SKILLS_SRC"* ]]; then
+          rm "$dest"                     # refresh our own symlink
+        else
+          mkdir -p "$BACKUP_DIR"         # foreign symlink: back up, don't clobber
+          echo "backup (foreign symlink): $dest -> $BACKUP_DIR/$name"
+          mv "$dest" "$BACKUP_DIR/$name"
+        fi
       elif [[ -e "$dest" ]]; then
         mkdir -p "$BACKUP_DIR"
         echo "backup: $dest -> $BACKUP_DIR/$name"
-        rm -rf "$BACKUP_DIR/$name"
         mv "$dest" "$BACKUP_DIR/$name"   # back up real dir, never delete
       fi
       ln -s "$src" "$dest"
@@ -60,9 +66,9 @@ case "$cmd" in
         [[ -e "$src" ]] || continue
         name="$(basename "$src")"
         dest="$COMMANDS_TARGET/$name"
-        if [[ -L "$dest" ]]; then
+        if [[ -L "$dest" && "$(readlink "$dest")" == "$COMMANDS_SRC"* ]]; then
           rm "$dest"
-        elif [[ -e "$dest" ]]; then
+        elif [[ -L "$dest" || -e "$dest" ]]; then
           mkdir -p "$BACKUP_DIR/commands"
           echo "backup: $dest -> $BACKUP_DIR/commands/$name"
           mv "$dest" "$BACKUP_DIR/commands/$name"
@@ -109,7 +115,7 @@ case "$cmd" in
       echo "removed: $(basename "$link")"
       removed=$((removed + 1))
     done
-    echo "$removed symlinks removed. Backups (if any) remain in $BACKUP_DIR."
+    echo "$removed symlinks removed. Backups (if any) remain in ~/.cursor/state/ai-plugins/backups/."
     ;;
 
   *)

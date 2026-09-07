@@ -32,8 +32,8 @@ Include linked Datadog monitor/Sentry alert where applicable — required for CA
 
 ### Testing
 
-- [x] Unit tested (rspec or jest)
-- [x] Tested on [localhost](http://localhost:3000/app/dashboard)
+- [ ] Unit tested (rspec or jest)
+- [ ] Tested on [localhost](http://localhost:3000/app/dashboard)
 - [ ] Tested on [staging](https://pro.housecallpro-staging.com/app/dashboard)
   - [ ] Cannot be tested on [staging](https://pro.housecallpro-staging.com/app/dashboard)
 
@@ -47,13 +47,20 @@ Include linked Datadog monitor/Sentry alert where applicable — required for CA
 
 ### Author's Checklist
 
-- [x] I have performed a self-review of my own code
-- [x] This code was written for other people [#clean-code](https://gist.github.com/wojteklu/73c6914cc446146b8b533c0988cf8d29)
-- [x] I'm aware how to protect sensitive data (see the [guide](https://housecall.atlassian.net/wiki/spaces/FW/pages/2978513051/Identifying+and+Masking+Sensitive+Data+in+HousecallWeb+for+FullStory+Recordings))
+- [ ] I have performed a self-review of my own code
+- [ ] This code was written for other people [#clean-code](https://gist.github.com/wojteklu/73c6914cc446146b8b533c0988cf8d29)
+- [ ] I'm aware how to protect sensitive data (see the [guide](https://housecall.atlassian.net/wiki/spaces/FW/pages/2978513051/Identifying+and+Masking+Sensitive+Data+in+HousecallWeb+for+FullStory+Recordings))
 
 
 Closes {{TICKET_ID}}
 ```
+
+## Checkboxes
+
+Check (`[x]`) only items actually true for this MR: "Unit tested" only if tests were
+written/updated and ran green in this session; "Tested on localhost"/"staging" only if
+that testing happened; self-review only after the `code-review` checklist actually ran.
+Leave everything else unchecked — never pre-check.
 
 ## Variables
 

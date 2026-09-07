@@ -45,7 +45,10 @@ None need attention → report that and stop.
 Prioritize ones with new/unanswered comments. For each:
 
 1. **Announce**: `--- !99586: TICKET-140 Fix S3 multipart upload MD5 mismatch ---`
-2. **Checkout** its branch (`git checkout <branch>`)
+2. **Checkout** its branch — require a clean tree first (`git status --porcelain` empty;
+   otherwise stash with a marker, `git stash push -u -m "ai-plugins-review-all"`, and pop
+   it at session end). Use `gh pr checkout <n>` / `glab mr checkout <n>` so remote
+   branches resolve correctly.
 3. **Run the `review-followup` flow** for this PR: fetch threads → analyze & plan →
    confirmation gate → fixes + verify → commit & push → confirm replies → post replies
 4. **Announce completion**: `Done with !99586 (1 fix, 2 replies). Moving to !99587...`
@@ -57,7 +60,7 @@ Prioritize ones with new/unanswered comments. For each:
 - **"go ahead with all"** → apply approval to remaining PRs (still show plans; only reply
   texts still need confirmation)
 
-Reply style: `~/Development/ai_plugins/agents/ghostwriter.md` (same as `review-followup`).
+Reply style: `~/.cursor/skills/personas/ghostwriter.md` (same as `review-followup`).
 
 ## Phase 3: Session summary
 

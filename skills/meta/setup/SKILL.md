@@ -13,8 +13,8 @@ description: >-
 Create or update the per-project config that makes the workflow skills (`implement`,
 `plan-ticket`, `morning-routine`, `review-followup`, `review-all`, `ship`) work in this project.
 
-Contract: `~/Development/ai_plugins/knowledge/config.schema.md`.
-Example: `~/Development/ai_plugins/knowledge/config.example.json`.
+Contract: `~/.cursor/skills/setup/references/config.schema.md`.
+Example: `~/.cursor/skills/setup/references/config.example.json`.
 
 ## Step 1: Detect before asking
 
@@ -31,8 +31,9 @@ ls AGENTS.md CLAUDE.md CONTEXT.md .cursor/rules 2>/dev/null            # knowled
 From `package.json` scripts / `Gemfile` / `Makefile`, propose `verify.test` and `verify.lint`
 commands. From the remote, propose `source_control.host`, `cli`, `project`, `base_url`.
 
-Check for an existing profile in `~/Development/ai_plugins/knowledge/profiles/` matching the
-project name — if found, offer to use it as the starting point.
+Check for an existing profile in the ai_plugins repo's `knowledge/profiles/` matching the
+project name — if found, offer to use it as the starting point. (Locate the repo via
+`readlink ~/.cursor/skills/setup` — the repo root is two directories up from the target.)
 
 ## Step 2: Interview the gaps
 
@@ -49,7 +50,9 @@ Ask only what detection couldn't answer, in this order:
    If release-branch: format, script, defaults, announcement channel.
 6. **Knowledge base**: where should gathered knowledge live (`knowledge.base_dir` — project
    `.ai/knowledge/` or machine-local; machine-local when the repo is shared and shouldn't
-   carry personal files)? Which sources may the `learn` skills harvest: code, chat channels,
+   carry personal files)? If in-repo, offer to gitignore it — the KB distills internal
+   chat/tracker/review content that usually shouldn't be committed to a shared repo.
+   Which sources may the `learn` skills harvest: code, chat channels,
    tracker, docs (Confluence site/spaces or in-repo wiki), observability (Datadog service,
    Sentry org/projects)?
 7. **Extensions**: any company process skills a workflow must load (e.g. a CAB/prereview skill)?

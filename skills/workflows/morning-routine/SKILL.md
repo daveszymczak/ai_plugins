@@ -16,8 +16,8 @@ prioritized briefing.
 
 Resolve the project config first (`.ai/config.json`, else
 `~/.cursor/state/ai-plugins/<project-dir-name>.json`; else run `setup`). Keys used:
-`chat.*`, `source_control.*`, `tracker.*`. Sources with `type: "none"` are skipped —
-the briefing covers whatever the project has.
+`chat.*`, `source_control.*`, `tracker.*`, `knowledge.base_dir`. Sources with
+`type: "none"` are skipped — the briefing covers whatever the project has.
 
 ---
 

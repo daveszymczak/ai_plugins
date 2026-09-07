@@ -22,7 +22,8 @@
     "site": "housecall.atlassian.net",
     "project_key": "ACT",
     "tool": "mcp",
-    "review_transition": "121",
+    "review_transition_id": "121",
+    "review_status": "Review",
     "ticket_pattern": "[A-Z]+-[0-9]+"
   },
   "chat": {
@@ -96,7 +97,11 @@
   },
   "extensions": {
     "implement": [
-      "cab-prereview (team-accounting plugin: ~/.cursor/plugins/local/team-accounting/skills/cab-prereview/SKILL.md) \u2014 load when the change affects production behavior (deploy, flags, migrations, backfills, scripts, config)"
+      {
+        "skill": "cab-prereview",
+        "path": "~/.cursor/skills/cab-prereview/SKILL.md",
+        "when": "change affects production behavior (deploy, flags, migrations, backfills, scripts, config)"
+      }
     ]
   }
 }

@@ -16,8 +16,12 @@ command's stack, `{name}` = test-name pattern derived from changed files.
 
 ## Scope to the change
 
+Include **uncommitted work** — the three-dot diff alone misses staged/unstaged changes:
+
 ```bash
-git diff --name-only --diff-filter=d origin/<default_branch>...HEAD
+{ git diff --name-only --diff-filter=d origin/<default_branch>...HEAD
+  git diff --name-only --diff-filter=d HEAD
+  git diff --name-only --diff-filter=d --cached; } | sort -u
 ```
 
 Split changed files by stack (e.g. `.rb` vs `.ts/.tsx/.js`) and run only the matching

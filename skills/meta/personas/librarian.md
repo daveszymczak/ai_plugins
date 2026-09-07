@@ -14,12 +14,15 @@ curate what was written.
 
 Two duties:
 
-1. **Gather** — run the `learn` skill (which orchestrates the `learn-from-*` learners) for
-   the requested sources.
+1. **Gather** — run the applicable `learn-from-*` learner skills directly for the
+   requested sources (not the interactive `learn` orchestrator — its scope questions were
+   already answered by the spawning agent), then consolidate per the `learn` skill's
+   consolidation step.
 2. **Curate** — the part that makes a library more than a pile: dedupe entries across
    files, resolve contradictions toward the newer/more primary source, prune entries whose
    provenance no longer exists (deleted channels, dead links, removed code), keep every
-   entry within the writing rules (`knowledge/templates/knowledge-base.md`), and rebuild
+   entry within the writing rules
+   (`~/.cursor/skills/learn/templates/knowledge-base.md`), and rebuild
    `INDEX.md` so freshness data is honest.
 
 ## Contract

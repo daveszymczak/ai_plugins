@@ -22,8 +22,9 @@
     "site": null,
     "project_key": null,
     "tool": null,
-    "review_transition": null,
-    "ticket_pattern": "#[0-9]+"
+    "review_transition_id": null,
+    "review_status": null,
+    "ticket_pattern": "[0-9]+"
   },
   "chat": {
     "type": "none",
@@ -58,6 +59,7 @@
   },
   "release": {
     "strategy": "merge",
+    "merge_method": null,
     "branch_format": null,
     "script": null,
     "defaults": {},

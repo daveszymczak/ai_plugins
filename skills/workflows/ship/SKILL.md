@@ -24,14 +24,19 @@ Resolve the project config first (`.ai/config.json`, else
 Shipping = merging the approved PR.
 
 1. Confirm the PR is approved and checks are green (`pull-request` skill).
-2. Merge with the project's preferred method (ask once, remember in config if stable).
+2. Show the user PR title, target, and merge method (`release.merge_method` from config;
+   ask once and offer to save it if unset). **Confirm before merging — DO NOT merge
+   without confirmation.**
 3. If `release.announce_channel` is set, announce via the `chat` skill (confirm first).
 
 ## Strategy: `tag`
 
 1. Determine the next version (semver from commit history, or ask).
-2. Tag on the default branch and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-3. Create the release entry (`gh release create` / `glab release create`) with generated notes.
+2. Show the version, the commit it will tag, and the release-notes draft. **Confirm before
+   tagging — DO NOT proceed without confirmation.** Then:
+   `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. Create the release entry (`gh release create` / `glab release create`) with the
+   confirmed notes.
 4. Announce if configured.
 
 ## Strategy: `release-branch`
@@ -45,10 +50,13 @@ User-provided, else the next allowed day: skip any weekday listed in
 
 ### 2. Prepare
 
-Work from a clean default branch; stash and restore around the operation:
+Work from a clean default branch. First note the current branch name (`git branch
+--show-current`) — you will return to it *by name* in step 5. If the tree is dirty, stash
+with a marker so the stash is findable later (shell variables do not survive across
+invocations):
 
 ```bash
-if [ -n "$(git status --porcelain)" ]; then git stash --include-untracked; STASHED=1; fi
+git stash push --include-untracked -m "ai-plugins-ship"
 git checkout <default_branch> && git pull origin <default_branch>
 ```
 
@@ -79,12 +87,17 @@ Per `release.announce_method`:
 
 ### 5. Restore state
 
+Check out the original branch **by the name noted in step 2** (not `git checkout -`,
+which may point elsewhere after intermediate checkouts). If you stashed, pop the marked
+stash:
+
 ```bash
-git checkout -
-[ -n "$STASHED" ] && git stash pop || true
+git checkout <original-branch>
+git stash list | grep -q "ai-plugins-ship" && git stash pop "$(git stash list | grep "ai-plugins-ship" | head -1 | cut -d: -f1)"
 ```
 
 ## Confirmation gates
 
 - Confirm release values (date, squad/train, branch name) before creating anything.
+- Confirm before every push, merge, or tag (per the universal gate rule).
 - Confirm before any announcement is sent; for manual announce, wait for the user's "posted".
