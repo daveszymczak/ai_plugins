@@ -1,0 +1,75 @@
+{
+  "project_name": "housecall-web",
+  "source_control": {
+    "host": "gitlab",
+    "cli": "glab",
+    "project": "housecall/housecall-web",
+    "project_id": 435,
+    "base_url": "https://gitlab.housecalldev.com",
+    "default_branch": "master",
+    "branch_format": "{TICKET}-{Kebab-Summary}"
+  },
+  "review": {
+    "assignee": "dawid.szymczak",
+    "assignee_id": 943,
+    "reviewers": ["hc-devops", "karolina.oska", "roman.jozwiak", "kamil.pyla"],
+    "reviewer_ids": [5, 577, 597, 839],
+    "labels": ["fin_accounting", "qa"],
+    "pr_template": "~/Development/ai_plugins/knowledge/profiles/housecall-web/pr-description.md"
+  },
+  "tracker": {
+    "type": "jira",
+    "site": "housecall.atlassian.net",
+    "project_key": "ACT",
+    "tool": "mcp",
+    "review_transition": "121",
+    "ticket_pattern": "[A-Z]+-[0-9]+"
+  },
+  "chat": {
+    "type": "slack",
+    "post_tool": "slack-cli",
+    "channel": "#pl-squad-accounting-backend",
+    "monitor_channels": [
+      { "name": "#accounting_prod_errors", "id": "C08CYA3NQR0", "lookback_hours": 12 },
+      { "name": "#pl-squad-accounting-backend", "id": "C05RPTS98D7", "lookback_hours": 24 }
+    ],
+    "mention_user_id": "U09NPA8R0AK",
+    "language_note": "Review requests in Polish-dev-English: pick a greeting from ['Hejo :slightly_smiling_face:', 'Hejo again :slightly_smiling_face:', \"It's me again :slightly_smiling_face:\"], then 'poprosz\u0119 o review <MR_URL|TICKET-ID Title>'. Slack mrkdwn links, no em dashes."
+  },
+  "verify": {
+    "test": "bundle exec rspec {files}",
+    "test_frontend": "npx jest --testPathPattern={name}",
+    "lint": "bundle exec rubocop --force-exclusion {files}",
+    "lint_frontend": "yarn lint:pros",
+    "typecheck": "yarn check-types:pros",
+    "extra_checks": [
+      {
+        "when": "changes cross app/components/ domain boundaries",
+        "run": "./scripts/check_bounded_context_boundaries.sh"
+      }
+    ]
+  },
+  "knowledge": {
+    "context_doc": null,
+    "rules_dir": "AGENTS.md",
+    "boundaries_doc": null
+  },
+  "release": {
+    "strategy": "release-branch",
+    "branch_format": "team-release/{date}-{train}-{squad}",
+    "script": "./scripts/create_product_squad_release_branch.sh -s {squad} -r {train} -d {date}",
+    "defaults": {
+      "squad": "accounting",
+      "train": "pl-r1",
+      "no_release_days": ["Saturday", "Sunday", "Monday"],
+      "workflow_webhook_tool": "bin/slack_workflow from $SLACK_CLI_DIR (vars: branch_name, mr_url)"
+    },
+    "announce_channel": "#pl-squad-accounting",
+    "announce_method": "webhook"
+  },
+  "extensions": {
+    "implement": [
+      "cab-prereview (team-accounting plugin: ~/.cursor/plugins/local/team-accounting/skills/cab-prereview/SKILL.md) \u2014 load when the change affects production behavior (deploy, flags, migrations, backfills, scripts, config)"
+    ]
+  }
+}

@@ -1,2 +1,105 @@
 # ai_plugins
-AI Plugins and Skills
+
+Personal, universal AI skills — usable in any project. Workflows are config-driven: the
+same `implement` skill works in housecall-web, a side project, or a fresh repo; a small
+per-project config supplies the specifics (git host, tracker, chat, commands).
+
+## Layers
+
+```
+L5 Workflows      ticket -> plan -> build -> ship -> talk        skills/workflows/
+L4 Composed       implement / review / ship                      skills/workflows/
+L3 Domain         review, testing, coding standards              skills/domain/
+L2 Primitives     branch, PR, tracker, chat, verify              skills/primitives/
+L1 Knowledge      config contract, profiles, doc templates       knowledge/
+L0 Runtime        Cursor + MCP + gh/glab/acli/slack-cli          (below)
+```
+
+## Catalog
+
+### Workflows (user-invoked, `skills/workflows/`)
+
+| Skill | What it does |
+|-------|--------------|
+| `morning-routine` | Daily briefing: chat mentions/alerts, PR review state, tracker work, priorities |
+| `plan-ticket` | Ticket → technical implementation plan (files, pseudocode, tests, order) |
+| `implement` | Branch → code → self-review → verify → commit → PR/MR → announce |
+| `review-followup` | One PR/MR: analyze review comments, fix, reply like a human |
+| `review-all` | All my open PRs/MRs with pending feedback, one at a time |
+| `ship` | Project's release process: merge, tag, or release-branch + announcement |
+
+### Domain (model-invoked, `skills/domain/`)
+
+| Skill | What it does |
+|-------|--------------|
+| `code-review` | Self-review checklist: correctness, hygiene, conventions, security, tests |
+| `testing-patterns` | What to test, red-green loop, good-test criteria, doubles, levels |
+| `coding-standards` | Naming, module design, OOP boundaries, errors — when project rules are silent |
+
+### Primitives (model-invoked adapters, `skills/primitives/`)
+
+| Skill | Adapts over | Config selects |
+|-------|-------------|----------------|
+| `source-control` | git branch/commit/push conventions | `source_control.*` |
+| `pull-request` | `gh` (GitHub) / `glab` (GitLab) | `source_control.host` |
+| `tracker` | Jira (MCP or acli) / GitHub issues / none | `tracker.type` |
+| `chat` | Slack (slack-cli or MCP) / none | `chat.type` |
+| `verify` | project test/lint/typecheck commands | `verify.*` |
+
+### Meta (`skills/meta/`)
+
+| Skill | What it does |
+|-------|--------------|
+| `setup` | Per-project interview → writes the config all workflows read |
+| `writing-skills` | Conventions + checklist for adding skills to this repo |
+
+## Per-project config
+
+Workflows resolve config in this order:
+
+1. `.ai/config.json` in the project root
+2. `~/.cursor/state/ai-plugins/<project-dir-name>.json`
+3. Neither → the `setup` skill interviews you and writes one
+
+Contract: [knowledge/config.schema.md](knowledge/config.schema.md) ·
+example: [knowledge/config.example.json](knowledge/config.example.json) ·
+real profile: [knowledge/profiles/housecall-web.json](knowledge/profiles/housecall-web.json)
+
+## Install
+
+### Cursor (this machine)
+
+```bash
+./scripts/install.sh            # symlink all skills into ~/.cursor/skills/
+./scripts/install.sh list       # show what's installed and from where
+./scripts/install.sh uninstall  # remove the symlinks
+```
+
+Symlinks mean `git pull` updates skills in place. Restart Cursor after the first install.
+
+### Other agents / other machines
+
+The tree is a standard `skills/**/SKILL.md` layout, so the skills.sh installer works:
+
+```bash
+npx skills@latest add <this-repo>
+```
+
+## L0 Runtime requirements
+
+Per primitive, only what the project's config actually selects:
+
+| Tool | Needed when | Used by |
+|------|-------------|---------|
+| `gh` | `source_control.host: github` | pull-request, tracker (github) |
+| `glab` | `source_control.host: gitlab` | pull-request |
+| Atlassian MCP | `tracker.tool: mcp` | tracker |
+| `acli` | `tracker.tool: acli` | tracker |
+| `slack-cli` (`$SLACK_CLI_DIR`) | `chat.post_tool: slack-cli` | chat |
+| Slack MCP | `chat.post_tool: mcp`, or reading fallback | chat |
+
+## Authoring
+
+Conventions live in [AGENTS.md](AGENTS.md); the checklist version is the
+`writing-skills` skill. Company/project-specific skills do NOT belong here — wire them via
+the config `extensions` key or keep them in the team plugin/marketplace.

@@ -1,0 +1,43 @@
+---
+name: writing-skills
+description: >-
+  Conventions for authoring skills in the personal ai_plugins repo: layer placement
+  (workflows/domain/primitives/meta), SKILL.md format, invocation rules, and the
+  universality rule. Use when adding or editing a skill in ~/Development/ai_plugins.
+  Triggers on: write a skill, new personal skill, add skill to ai_plugins, edit my skills.
+---
+
+# Writing Skills for ai_plugins
+
+Read `~/Development/ai_plugins/AGENTS.md` first — it is the authoritative convention doc.
+This skill is the checklist form of it.
+
+## Placement decision
+
+1. **Does the user type a phrase to start it, and does it orchestrate a multi-step flow?**
+   → `skills/workflows/` (L5/L4).
+2. **Is it reusable engineering discipline with no tool calls of its own?**
+   → `skills/domain/` (L3).
+3. **Does it wrap one tool concern (git, PR, tracker, chat, verification)?**
+   → `skills/primitives/` (L2). One primitive per concern — extend the existing one before
+   creating a new one.
+4. **Is it about this skills system itself?** → `skills/meta/`.
+5. **Is it company/project-specific?** → It does NOT belong here. Put it in the project,
+   the team plugin (e.g. hcp-ai-plugin-marketplace), or wire it via the config `extensions` key.
+
+## Checklist for every new/edited skill
+
+- [ ] Directory name = frontmatter `name` (kebab-case).
+- [ ] Description states purpose, when to use, and `Triggers on:` phrases.
+- [ ] No hard-coded company values (projects, URLs, channels, IDs, people, commands) —
+      everything through config keys documented in `knowledge/config.schema.md`.
+- [ ] Workflows: **Config** section up top listing keys read; primitives referenced by name,
+      not by raw tool commands (tool commands live in the primitives).
+- [ ] Primitives: handle every backend the config allows (`gh`/`glab`, `jira`/`github`/`none`,
+      `slack`/`none`); never invoke other skills.
+- [ ] Confirmation gates marked mandatory where the skill posts, pushes, or mutates anything
+      external.
+- [ ] New config keys? Update `knowledge/config.schema.md`, `config.example.json`, and
+      affected profiles in `knowledge/profiles/`.
+- [ ] Register the skill in the repo `README.md` catalog table.
+- [ ] Re-run `scripts/install.sh` so the symlink set picks it up.

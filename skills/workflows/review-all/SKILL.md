@@ -1,0 +1,69 @@
+---
+name: review-all
+description: >-
+  Agent: Review All. Check all my open PRs/MRs for unresolved review comments; for each
+  one with pending feedback, run the review-followup flow (analyze, plan, fix, reply)
+  with confirmation before each. Triggers on: check all MRs, check all PRs, review all
+  MRs, respond to all reviews, handle all review comments, check my PRs, open MRs review.
+---
+
+# Review All
+
+Scan all my open PRs/MRs for unresolved review comments, then handle each with the
+`review-followup` flow.
+
+**Golden rule:** One PR/MR at a time. Confirm before acting on each. Never batch actions
+across PRs without explicit approval.
+
+## Config
+
+Resolve the project config first (`.ai/config.json`, else
+`~/.cursor/state/ai-plugins/<project-dir-name>.json`; else run `setup`). Keys used:
+`source_control.*` (the rest is used by the followup flow).
+
+---
+
+## Phase 1: Discover
+
+Use the `pull-request` skill: list my open PRs/MRs; for each, count unresolved review
+threads and **new** ones (no reply from me yet). Present an overview:
+
+```
+Open PRs with unresolved comments:
+
+  !99586 — TICKET-140 Fix S3 multipart upload MD5 mismatch (2 unresolved, 1 new)
+  !99587 — TICKET-120 Guard subscription cancellation (1 unresolved, 1 new)
+  !99591 — TICKET-111 Add per-step logging (0 unresolved)
+
+PRs needing attention: 2
+```
+
+None need attention → report that and stop.
+
+## Phase 2: Process each PR/MR
+
+Prioritize ones with new/unanswered comments. For each:
+
+1. **Announce**: `--- !99586: TICKET-140 Fix S3 multipart upload MD5 mismatch ---`
+2. **Checkout** its branch (`git checkout <branch>`)
+3. **Run the `review-followup` flow** for this PR: fetch threads → analyze & plan →
+   confirmation gate → fixes + verify → commit & push → confirm replies → post replies
+4. **Announce completion**: `Done with !99586 (1 fix, 2 replies). Moving to !99587...`
+
+## Confirmation rules
+
+- **Per-PR confirmation** before implementing fixes/replies
+- **"skip"** → next PR without acting; **"stop"** → end the session
+- **"go ahead with all"** → apply approval to remaining PRs (still show plans; only reply
+  texts still need confirmation)
+
+Reply style: same as `review-followup` — human, casual, varied openers, no LLM tells.
+
+## Phase 3: Session summary
+
+```
+All done! Processed N PR(s):
+  !99586 — 1 fix, 2 replies
+  !99587 — 0 fixes, 1 reply
+  !99591 — skipped (no unresolved comments)
+```

@@ -1,0 +1,73 @@
+# Authoring Conventions
+
+This repo is a personal, universal set of AI skills. Skills here must work in **any project** —
+never hard-code a company, repo, tracker site, chat channel, or user name into a skill.
+All project-specific values come from the per-project config (see `knowledge/config.schema.md`).
+
+## Layer model
+
+| Layer | Directory | What lives there |
+|-------|-----------|------------------|
+| L5/L4 Workflows + composed skills | `skills/workflows/` | User-invoked orchestrators (ticket → plan → build → ship → talk) |
+| L3 Domain skills | `skills/domain/` | Universal engineering discipline (review, testing, standards) |
+| L2 Primitive skills | `skills/primitives/` | Model-invoked tool adapters (git, PR, tracker, chat, verify) |
+| L1 Knowledge | `knowledge/` | Config contract, project profiles, doc templates |
+| L0 Runtime | documented in `README.md` | CLIs/MCPs each primitive needs (`gh`, `glab`, `acli`, `slack-cli`) |
+
+`skills/meta/` holds skills about this system itself (`setup`, `writing-skills`).
+
+## Invocation rules
+
+- **Workflows** are user-invoked. They orchestrate: they may invoke domain skills and
+  primitives (by name: "use the `pull-request` skill"), but never another workflow —
+  they may only *hand off* to one as a suggested next action.
+- **Domain skills and primitives** are model-invoked. The agent reaches for them when the
+  task fits, or a workflow references them.
+- **Primitives never invoke other skills.** They read config, run their tool, return results.
+
+## SKILL.md format
+
+Every skill is `skills/<category>/<name>/SKILL.md`. Frontmatter:
+
+```yaml
+---
+name: <kebab-case, matches directory name>
+description: >-
+  <One-sentence purpose. When to use it. Triggers on: <comma-separated trigger phrases>.>
+---
+```
+
+Body conventions:
+
+- Start with a one-line summary of the flow.
+- Workflows that touch config start with a **Config** section: which keys they read and the
+  instruction to resolve config first (see below).
+- Keep confirmation gates explicit and mandatory (`**DO NOT proceed without confirmation.**`).
+- Supporting files (templates, references) live next to the SKILL.md and are linked relatively.
+- Be technical and concise. No filler.
+
+## The universality rule
+
+A skill is universal when the same SKILL.md text works in housecall-web, a personal side
+project, and a brand-new repo. Test every edit against that bar:
+
+- Tool choice (`glab` vs `gh`, Jira vs GitHub issues, Slack vs nothing) → config, handled by primitives.
+- Names, IDs, channels, URLs, labels, commands → config.
+- Company process steps (e.g. CAB prereview) → `extensions` config key pointing at external
+  skills; never inline in a universal workflow.
+
+## Config resolution (referenced by all workflows)
+
+1. `.ai/config.json` in the project root (committed or gitignored, project's choice).
+2. `~/.cursor/state/ai-plugins/<project-dir-name>.json` (machine-local).
+3. Neither exists → run the `setup` skill (`skills/meta/setup/SKILL.md`) to create one.
+
+Schema: `knowledge/config.schema.md`. Example: `knowledge/config.example.json`.
+Real profile: `knowledge/profiles/housecall-web.json`.
+
+## Do not
+
+- Do not commit machine-local state or secrets. Config files with private IDs stay in
+  `knowledge/profiles/` only if you're comfortable with them in this repo's remote.
+- Do not add plugin.json / marketplace machinery. This repo is a plain skills.sh-compatible
+  tree (`skills/**/SKILL.md`) plus `scripts/install.sh`.

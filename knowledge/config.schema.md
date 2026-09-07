@@ -1,0 +1,104 @@
+# Project Config Contract
+
+Every workflow and primitive in this repo reads a per-project JSON config instead of
+hard-coding values. This document is the schema.
+
+## Resolution order
+
+1. `.ai/config.json` in the project root.
+2. `~/.cursor/state/ai-plugins/<project-dir-name>.json` (machine-local, keeps the project repo clean).
+3. Neither found → run the `setup` skill to interview the user and write one.
+
+A workflow resolves config **once, at the start**, and passes values along. If a key a
+skill needs is missing, ask the user for that value and offer to persist it to the config.
+
+## Schema
+
+```jsonc
+{
+  // Human name, used in summaries.
+  "project_name": "my-app",
+
+  "source_control": {
+    "host": "github",              // "github" | "gitlab"
+    "cli": "gh",                   // "gh" | "glab" — the authenticated CLI to use
+    "project": "org/my-app",       // full path / slug used by the host's API
+    "project_id": null,            // numeric ID if the host API needs it (GitLab), else null
+    "base_url": "https://github.com",  // host base URL (self-hosted GitLab etc.)
+    "default_branch": "main",      // branch new work branches from and PRs target
+    "branch_format": "{TICKET}-{Kebab-Summary}"  // or "{type}/{kebab-summary}" when no tracker
+  },
+
+  "review": {
+    "assignee": null,              // username to assign PRs/MRs to (null = self/auto)
+    "assignee_id": null,           // numeric ID when the API needs it
+    "reviewers": [],               // usernames to request review from
+    "reviewer_ids": [],            // numeric IDs when the API needs them
+    "labels": [],                  // labels applied to every PR/MR
+    "pr_template": null            // path to a project PR-description template; null = use the
+                                   // generic one in skills/workflows/implement/templates/
+  },
+
+  "tracker": {
+    "type": "none",                // "jira" | "github" | "none"
+    // jira only:
+    "site": null,                  // e.g. "mycorp.atlassian.net" (used as MCP cloudId)
+    "project_key": null,           // e.g. "ABC"
+    "tool": "mcp",                 // "mcp" (Atlassian MCP) | "acli"
+    "review_transition": null,     // Jira transition name or ID that moves a ticket to review
+    // github: issues live in source_control.project; no extra keys needed
+    "ticket_pattern": "[A-Z]+-[0-9]+"  // regex to extract ticket IDs from branches/input
+  },
+
+  "chat": {
+    "type": "none",                // "slack" | "none"
+    "post_tool": "slack-cli",      // "slack-cli" | "mcp" — posting mechanism
+    "channel": null,               // default channel for review requests / announcements
+    "monitor_channels": [],        // [{ "name": "#alerts", "id": "C123", "lookback_hours": 12 }]
+    "mention_user_id": null,       // your member ID, for finding mentions
+    "language_note": null          // free-text tone/lingo note (e.g. greeting conventions)
+  },
+
+  "verify": {
+    "test": null,                  // command or template, e.g. "bundle exec rspec {files}"
+    "test_frontend": null,         // optional second stack, e.g. "npx jest --testPathPattern={name}"
+    "lint": null,                  // e.g. "bundle exec rubocop --force-exclusion {files}"
+    "lint_frontend": null,
+    "typecheck": null,             // e.g. "yarn check-types"
+    "extra_checks": []             // [{ "when": "cross-domain changes", "run": "./scripts/check.sh" }]
+  },
+
+  "knowledge": {
+    "context_doc": null,           // project's shared-language doc, e.g. "CONTEXT.md"
+    "rules_dir": null,             // project rules the agent must read before coding,
+                                   // e.g. ".cursor/rules" or "AGENTS.md"
+    "boundaries_doc": null         // architecture/boundaries doc if the project has one
+  },
+
+  "release": {
+    "strategy": "merge",           // "merge" (PR merge = ship) | "release-branch" | "tag"
+    // release-branch strategy only:
+    "branch_format": null,         // e.g. "team-release/{date}-{train}-{squad}"
+    "script": null,                // project script that creates the release branch, if any
+    "defaults": {},                // free-form defaults for the script (squad, train, ...)
+    "announce_channel": null,      // chat channel for release notifications
+    "announce_method": null        // "webhook" | "message" | "manual"
+  },
+
+  // Extra skills a workflow must load in THIS project (company process hooks).
+  // Key = workflow name, value = list of skill names or absolute SKILL.md paths.
+  "extensions": {
+    // "implement": ["cab-prereview"]
+  }
+}
+```
+
+## Conventions
+
+- `null` / empty means "not applicable" — skills must degrade gracefully (e.g. `chat.type:
+  "none"` → skip the Slack step, don't ask about it).
+- Command templates use `{files}`, `{name}`, `{date}` placeholders; the skill substitutes them.
+- Numeric IDs (`assignee_id`, `reviewer_ids`, `project_id`) are only needed when the chosen
+  CLI/API requires them; username-based CLIs (`gh`) can leave them null.
+- See `config.example.json` for a minimal generic example and `profiles/housecall-web.json`
+  for a fully-populated real one.

@@ -1,0 +1,58 @@
+{
+  "project_name": "my-app",
+  "source_control": {
+    "host": "github",
+    "cli": "gh",
+    "project": "me/my-app",
+    "project_id": null,
+    "base_url": "https://github.com",
+    "default_branch": "main",
+    "branch_format": "{type}/{kebab-summary}"
+  },
+  "review": {
+    "assignee": null,
+    "assignee_id": null,
+    "reviewers": [],
+    "reviewer_ids": [],
+    "labels": [],
+    "pr_template": null
+  },
+  "tracker": {
+    "type": "github",
+    "site": null,
+    "project_key": null,
+    "tool": null,
+    "review_transition": null,
+    "ticket_pattern": "#[0-9]+"
+  },
+  "chat": {
+    "type": "none",
+    "post_tool": null,
+    "channel": null,
+    "monitor_channels": [],
+    "mention_user_id": null,
+    "language_note": null
+  },
+  "verify": {
+    "test": "npm test",
+    "test_frontend": null,
+    "lint": "npm run lint",
+    "lint_frontend": null,
+    "typecheck": null,
+    "extra_checks": []
+  },
+  "knowledge": {
+    "context_doc": null,
+    "rules_dir": null,
+    "boundaries_doc": null
+  },
+  "release": {
+    "strategy": "merge",
+    "branch_format": null,
+    "script": null,
+    "defaults": {},
+    "announce_channel": null,
+    "announce_method": null
+  },
+  "extensions": {}
+}
