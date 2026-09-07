@@ -39,6 +39,8 @@ workflows read for context. Read-only toward external systems.
 |-------|--------|----------|
 | `learn` | all configured | Orchestrates the learners below, consolidates, maintains INDEX.md |
 | `learn-from-code` | codebase + git history | Module map, boundaries, patterns, glossary, hotspots |
+| `learn-from-commits` | git commit history | Code evolution, decisions/reverts, fix-chains, migrations in flight |
+| `learn-from-reviews` | merged PR/MR review threads | Enforced coding standards, review focus, reviewer map |
 | `learn-from-chat` | Slack (slack-cli/MCP) | Decisions, gotchas, recurring problems, ownership |
 | `learn-from-tracker` | Jira / GitHub issues | Bug themes, decision records, vocabulary, fragile areas |
 | `learn-from-docs` | Confluence / in-repo wiki | Processes, architecture docs, ADRs, glossaries |

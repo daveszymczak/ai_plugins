@@ -64,6 +64,8 @@
         "lookback_days": 90
       },
       "tracker": { "lookback_days": 180 },
+      "commits": { "lookback_months": 12 },
+      "reviews": { "lookback_prs": 50, "include_authors": null },
       "docs": {
         "type": "confluence",
         "site": "housecall.atlassian.net",

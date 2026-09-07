@@ -9,12 +9,15 @@ This document defines the layout and writing rules every learner follows.
 ```
 <base_dir>/
 ├── INDEX.md          # entry point: what exists, one-line summaries, freshness per source
-├── codebase.md       # architecture: modules, boundaries, entry points, patterns, hotspots
+├── codebase.md       # architecture: modules, boundaries, entry points, patterns, hotspots,
+│                     # evolution (what's growing/migrating/abandoned)
 ├── domain.md         # glossary and concepts — the project's shared language
+├── conventions.md    # standards the team actually enforces (mostly from PR reviews)
 ├── decisions.md      # decisions and their WHY (ADR-style, newest first)
 ├── operations.md     # monitors, alerts, recurring failures, runbook fragments
-├── people.md         # ownership: who owns/knows which area, who to ask
-└── history.md        # recurring themes: incident patterns, repeated ticket topics
+├── people.md         # ownership: who owns/knows which area, who to ask, reviewer map
+└── history.md        # recurring themes: incident patterns, repeated ticket topics,
+                      # fix-chains, review focus shifts
 ```
 
 Files are theme-based, not source-based: a decision found in Slack and a decision found in
@@ -77,4 +80,10 @@ hourly retry job instead. Max delay 1h is accepted. [source: slack #team 2026-06
 ```markdown
 - **S3 MD5 mismatch on multipart upload** — recurs when files >100MB; fix shipped in
   ACT-4122, watch `archival.upload.failed` monitor. [source: sentry ARCHIVAL-12, datadog]
+```
+
+`conventions.md`:
+```markdown
+- **Commands return Result, never raise for business failures** — enforced by karolina.oska
+  and roman.jozwiak; blocks merge. (undocumented) [source: !99586 review, !99612 review]
 ```

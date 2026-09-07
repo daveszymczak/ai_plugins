@@ -88,6 +88,13 @@ skill needs is missing, ask the user for that value and offer to persist it to t
       "tracker": {                 // learn-from-tracker (Jira/GitHub issues via tracker.*)
         "lookback_days": 180
       },
+      "commits": {                 // learn-from-commits (local git history)
+        "lookback_months": 12
+      },
+      "reviews": {                 // learn-from-reviews (merged PR/MR review threads)
+        "lookback_prs": 50,        // how many recent merged PRs/MRs to mine
+        "include_authors": null    // usernames to restrict to; null = whole team
+      },
       "docs": {                    // learn-from-docs
         "type": "confluence",      // "confluence" | "wiki-in-repo" | "none"
         "site": null,              // confluence site (defaults to tracker.site)

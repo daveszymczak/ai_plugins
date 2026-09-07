@@ -55,8 +55,9 @@ patterns, and where changes belong. Before coding, read the project's own guidan
 - `knowledge.rules_dir` (project rules / AGENTS.md) — mandatory when set
 - `knowledge.context_doc` (shared language) and `knowledge.boundaries_doc` when set
 - `knowledge.base_dir` knowledge base when it exists: read `INDEX.md`, then the files
-  relevant to this change (usually `codebase.md` and `domain.md`; `operations.md` for
-  anything touching alerts/pipelines). Built by the `learn` skill.
+  relevant to this change (usually `codebase.md`, `domain.md`, and `conventions.md` —
+  the review-enforced standards; `operations.md` for anything touching alerts/pipelines).
+  Built by the `learn` skill.
 
 Follow the `coding-standards` skill for anything the project rules don't cover.
 

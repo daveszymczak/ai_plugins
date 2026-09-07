@@ -45,6 +45,8 @@ Run each applicable learner skill, sequentially (they merge into shared files):
 | Source config | Learner |
 |---------------|---------|
 | `sources.code` | `learn-from-code` |
+| `sources.commits` | `learn-from-commits` |
+| `sources.reviews` | `learn-from-reviews` |
 | `sources.chat` | `learn-from-chat` |
 | `sources.tracker` | `learn-from-tracker` |
 | `sources.docs` | `learn-from-docs` |

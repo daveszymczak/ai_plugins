@@ -50,6 +50,8 @@
       "code": true,
       "chat": null,
       "tracker": { "lookback_days": 180 },
+      "commits": { "lookback_months": 12 },
+      "reviews": { "lookback_prs": 50, "include_authors": null },
       "docs": { "type": "none", "site": null, "spaces": [], "seed_pages": [] },
       "observability": { "datadog": null, "sentry": null }
     }

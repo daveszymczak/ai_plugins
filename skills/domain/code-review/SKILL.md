@@ -20,7 +20,9 @@ git diff
 
 Review the whole diff, not just the files you remember touching. If the project defines
 standards (`knowledge.rules_dir` in the project config, e.g. AGENTS.md or .cursor/rules),
-they are the baseline — check against them first.
+they are the baseline — check against them first. If the knowledge base has
+`conventions.md` (standards the team enforces in review, mined by `learn-from-reviews`),
+check against it too — it catches what reviewers will flag before they do.
 
 ## Checklist
 

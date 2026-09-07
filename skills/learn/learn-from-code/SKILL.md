@@ -31,6 +31,8 @@ git log --since="12 months ago" --pretty=format: --name-only | grep -v '^$' \
 ```
 
 Filter to source files; note top ~5 with a guess at WHY they churn `(inferred)`.
+(Hotspots only — deeper temporal analysis (evolution, reverts, fix-chains) belongs to
+`learn-from-commits`.)
 
 ### → `domain.md`
 
