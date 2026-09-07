@@ -44,3 +44,9 @@ This skill is the checklist form of it.
       affected profiles in `knowledge/profiles/`.
 - [ ] Register the skill in the repo `README.md` catalog table.
 - [ ] Re-run `scripts/install.sh` so the symlink set picks it up.
+
+## Personas (`agents/`)
+
+Before adding one, pass the bar in `AGENTS.md`: it must change context isolation, tool
+limits, voice, or autonomy — not wrap a skill in a character. Structure: inputs received,
+contract (may / may not), output format. Reference skills, never duplicate their logic.

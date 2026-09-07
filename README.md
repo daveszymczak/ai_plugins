@@ -72,6 +72,18 @@ workflows read for context. Read-only toward external systems.
 | `setup` | Per-project interview → writes the config all workflows read |
 | `writing-skills` | Conventions + checklist for adding skills to this repo |
 
+### Personas (`agents/`)
+
+Markdown contracts for subagents (and one voice contract). Each changes something real —
+context isolation, autonomy limits, or voice — never just character flavor.
+
+| Persona | What it is | Used by |
+|---------|-----------|---------|
+| `reviewer` | Independent review in a fresh context: spec + standards axes, read-only, honest verdict | `implement` phase 3 (spawned subagent) |
+| `ghostwriter` | Voice contract for writing as you to humans: replies, chat, PR prose | `review-followup`, `review-all`, `chat` |
+| `librarian` | Background KB run + curation: dedupe, contradictions, pruning; read-only externally | `learn` background mode |
+| `builder` | Headless implementation autonomy contract: commits locally, never pushes/posts, hands off a package | `implement` headless mode |
+
 ### Commands (`commands/`)
 
 Thin slash-command launchers for the user-invoked skills, installed into `~/.cursor/commands/`:

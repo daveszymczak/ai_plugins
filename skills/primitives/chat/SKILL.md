@@ -26,12 +26,9 @@ posts must go through the CLI.
 cd "$SLACK_CLI_DIR" && bin/slack_message "<channel>" "MESSAGE"
 ```
 
-Message conventions:
-
-- Slack mrkdwn: links as `<url|text>`, code in backticks.
-- No em dashes.
-- Honor `chat.language_note` (greeting style, language, tone) when composing. Vary
-  greetings between posts; don't repeat the same opener every time.
+Message conventions: compose per `~/Development/ai_plugins/agents/ghostwriter.md` (human
+voice, Slack mrkdwn links `<url|text>`, no em dashes, varied openers), with the project's
+`chat.language_note` (greeting style, language) layered on top.
 
 ## Reading / scanning
 

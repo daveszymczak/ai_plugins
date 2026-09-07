@@ -22,6 +22,10 @@ skill). Keys used: `source_control.*`, `review.*`, `tracker.*`, `chat.*`, `verif
 If `extensions.implement` lists any skills, load them now — they add mandatory
 project/company steps (e.g. production-change prereview) on top of this flow.
 
+**Headless mode**: when this workflow runs as a background/parallel subagent (no user to
+answer gates), apply the autonomy contract in `~/Development/ai_plugins/agents/builder.md`
+— it replaces the confirmation gates and stops before push/PR/chat/tracker.
+
 ---
 
 ## Phase 1: Setup
@@ -75,6 +79,10 @@ Repeat until everything passes.
    self-review checklist.
 2. **Verify** using the `verify` skill: lint → typecheck → tests → extra checks, scoped to
    changed files. Fix and re-run until green. **Do not proceed with failing checks.**
+3. **Independent review** (recommended for non-trivial changes): spawn a subagent with
+   `~/Development/ai_plugins/agents/reviewer.md` as its persona, giving it only the diff
+   (`git diff <base>...HEAD`), the ticket, and paths to `knowledge.rules_dir` +
+   `conventions.md` — NOT this conversation. Address blocking findings, loop back to step 2.
 
 ---
 

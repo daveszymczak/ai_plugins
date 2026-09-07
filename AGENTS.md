@@ -22,6 +22,14 @@ one per user-invoked skill, frontmatter `description` (quote it — YAML), body 
 trailing text is the input". No logic in commands; logic lives in skills. Adding a
 user-invoked skill → add its command.
 
+`agents/` holds persona definitions (`reviewer`, `ghostwriter`, `librarian`, `builder`) —
+markdown contracts loaded into a subagent's context (or, for `ghostwriter`, into the current
+one). **A persona earns its existence only when it changes context isolation, tool limits,
+voice, or autonomy** — never as a character wrapper around an existing skill. Personas
+named as roles a human team would recognize. Each defines: inputs it receives, its
+contract (what it may/may not do), and its output format. Skills reference personas by
+path; personas may reference skills but never duplicate their logic.
+
 ## Invocation rules
 
 - **Workflows** are user-invoked. They orchestrate: they may invoke domain skills and

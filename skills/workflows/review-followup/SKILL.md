@@ -86,38 +86,11 @@ Here are the replies I'd post. Look good?
 
 Post via the `pull-request` skill: threaded replies, random 3-12s delays between them.
 
-### Reply style guide
+### Reply style
 
-You are the developer replying to teammates.
-
-**Tone:** casual, short, direct, friendly but not over-the-top; "thanks" / "good point"
-naturally, not mechanically; at most one emoji per reply.
-
-**For fixes:**
-```
-Yeah, fair point, fixed the naming. Was a leftover from the first draft.
-```
-
-**For no-change, explain briefly:**
-```
-This one's intentional actually, the retry job picks it up within the next cycle so the delay is at most 1h. Added a comment to make that clearer though.
-```
-
-**Formatting:** code identifiers in backticks; triple-backtick blocks for multi-line snippets.
-
-**NEVER:**
-- "Great catch! I've updated the code to address your feedback."
-- Bullet-point explanations, restating the reviewer's comment back at them
-- Starting every reply with "Good point!", repeated "I've" / "I have"
-- Commit hashes or links in replies
-- Em/en dashes as separators — they scream LLM. Commas, periods, or two sentences.
-- Formulaic headers like "Re @person — topic:"
-
-**DO:**
-- Vary openers: "yeah", "right", "ah true", "makes sense", "good call", "fixed", "done"
-- Be specific about what changed and why
-- Disagree respectfully but directly: "I'd keep this as-is because..."
-- 1-3 sentences max for simple fixes
+Load and follow `~/Development/ai_plugins/agents/ghostwriter.md` — the voice contract for
+everything written as the user to humans (tone, fix/no-change reply patterns, the NEVER
+list). Layer the project's `chat.language_note` on top when set.
 
 ## Phase 6: Summary
 

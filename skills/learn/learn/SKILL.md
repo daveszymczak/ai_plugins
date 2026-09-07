@@ -77,6 +77,14 @@ Knowledge base refreshed: <base_dir>
 Blockers: sentry-cli not authenticated (observability partial)
 ```
 
+## Background mode
+
+To run without occupying the session, spawn a subagent with
+`~/Development/ai_plugins/agents/librarian.md` as its persona, passing the resolved config
+and scope. The librarian contract adds curation duties (dedupe, contradiction resolution,
+stale pruning) and hard limits (read-only externally, writes only in the KB, no user
+interaction mid-run).
+
 ## Maintenance mode
 
 When invoked as "update knowledge from this conversation/session": skip the learners and

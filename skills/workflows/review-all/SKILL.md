@@ -57,7 +57,7 @@ Prioritize ones with new/unanswered comments. For each:
 - **"go ahead with all"** → apply approval to remaining PRs (still show plans; only reply
   texts still need confirmation)
 
-Reply style: same as `review-followup` — human, casual, varied openers, no LLM tells.
+Reply style: `~/Development/ai_plugins/agents/ghostwriter.md` (same as `review-followup`).
 
 ## Phase 3: Session summary
 
