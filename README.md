@@ -12,6 +12,7 @@ L4 Composed       implement / review / ship                      skills/workflow
 L3 Domain         review, testing, coding standards              skills/domain/
 L2 Primitives     branch, PR, tracker, chat, verify              skills/primitives/
 L1 Knowledge      config contract, profiles, doc templates       knowledge/
+                  + per-project knowledge bases                  built by skills/learn/
 L0 Runtime        Cursor + MCP + gh/glab/acli/slack-cli          (below)
 ```
 
@@ -27,6 +28,21 @@ L0 Runtime        Cursor + MCP + gh/glab/acli/slack-cli          (below)
 | `review-followup` | One PR/MR: analyze review comments, fix, reply like a human |
 | `review-all` | All my open PRs/MRs with pending feedback, one at a time |
 | `ship` | Project's release process: merge, tag, or release-branch + announcement |
+
+### Learners (user-invoked, `skills/learn/`)
+
+Build a per-project knowledge base (`knowledge.base_dir`, format:
+[knowledge/templates/knowledge-base.md](knowledge/templates/knowledge-base.md)) that all
+workflows read for context. Read-only toward external systems.
+
+| Skill | Source | Harvests |
+|-------|--------|----------|
+| `learn` | all configured | Orchestrates the learners below, consolidates, maintains INDEX.md |
+| `learn-from-code` | codebase + git history | Module map, boundaries, patterns, glossary, hotspots |
+| `learn-from-chat` | Slack (slack-cli/MCP) | Decisions, gotchas, recurring problems, ownership |
+| `learn-from-tracker` | Jira / GitHub issues | Bug themes, decision records, vocabulary, fragile areas |
+| `learn-from-docs` | Confluence / in-repo wiki | Processes, architecture docs, ADRs, glossaries |
+| `learn-from-observability` | Datadog MCP + Sentry | Monitors, recurring errors, failure patterns, topology |
 
 ### Domain (model-invoked, `skills/domain/`)
 
@@ -95,8 +111,11 @@ Per primitive, only what the project's config actually selects:
 | `glab` | `source_control.host: gitlab` | pull-request |
 | Atlassian MCP | `tracker.tool: mcp` | tracker |
 | `acli` | `tracker.tool: acli` | tracker |
-| `slack-cli` (`$SLACK_CLI_DIR`) | `chat.post_tool: slack-cli` | chat |
-| Slack MCP | `chat.post_tool: mcp`, or reading fallback | chat |
+| `slack-cli` (`$SLACK_CLI_DIR`) | `chat.post_tool: slack-cli` | chat, learn-from-chat |
+| Slack MCP | `chat.post_tool: mcp`, or reading fallback | chat, learn-from-chat |
+| Datadog MCP | `knowledge.sources.observability.datadog` set | learn-from-observability |
+| `sentry-cli` or Sentry MCP | `knowledge.sources.observability.sentry` set | learn-from-observability |
+| Atlassian MCP (Confluence) | `knowledge.sources.docs.type: confluence` | learn-from-docs |
 
 ## Authoring
 

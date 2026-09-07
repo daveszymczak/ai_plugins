@@ -9,9 +9,10 @@ All project-specific values come from the per-project config (see `knowledge/con
 | Layer | Directory | What lives there |
 |-------|-----------|------------------|
 | L5/L4 Workflows + composed skills | `skills/workflows/` | User-invoked orchestrators (ticket → plan → build → ship → talk) |
+| L5→L1 Learners | `skills/learn/` | Knowledge-gathering workflows that build each project's L1 knowledge base |
 | L3 Domain skills | `skills/domain/` | Universal engineering discipline (review, testing, standards) |
 | L2 Primitive skills | `skills/primitives/` | Model-invoked tool adapters (git, PR, tracker, chat, verify) |
-| L1 Knowledge | `knowledge/` | Config contract, project profiles, doc templates |
+| L1 Knowledge | `knowledge/` | Config contract, project profiles, doc templates. Per-project knowledge bases live in each project (`knowledge.base_dir`), built by the learners |
 | L0 Runtime | documented in `README.md` | CLIs/MCPs each primitive needs (`gh`, `glab`, `acli`, `slack-cli`) |
 
 `skills/meta/` holds skills about this system itself (`setup`, `writing-skills`).
@@ -21,6 +22,10 @@ All project-specific values come from the per-project config (see `knowledge/con
 - **Workflows** are user-invoked. They orchestrate: they may invoke domain skills and
   primitives (by name: "use the `pull-request` skill"), but never another workflow —
   they may only *hand off* to one as a suggested next action.
+- **Learners** (`skills/learn/`) follow workflow rules, with one exception: the `learn`
+  orchestrator invokes the `learn-from-*` learners. All learners are read-only toward
+  external systems and write only into the project's knowledge base
+  (format: `knowledge/templates/knowledge-base.md`).
 - **Domain skills and primitives** are model-invoked. The agent reaches for them when the
   task fits, or a workflow references them.
 - **Primitives never invoke other skills.** They read config, run their tool, return results.

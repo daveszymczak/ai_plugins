@@ -16,13 +16,16 @@ This skill is the checklist form of it.
 
 1. **Does the user type a phrase to start it, and does it orchestrate a multi-step flow?**
    → `skills/workflows/` (L5/L4).
-2. **Is it reusable engineering discipline with no tool calls of its own?**
+2. **Does it gather knowledge from a source into the project knowledge base?**
+   → `skills/learn/` (one learner per source; must follow the writing rules in
+   `knowledge/templates/knowledge-base.md`, read-only toward external systems).
+3. **Is it reusable engineering discipline with no tool calls of its own?**
    → `skills/domain/` (L3).
-3. **Does it wrap one tool concern (git, PR, tracker, chat, verification)?**
+4. **Does it wrap one tool concern (git, PR, tracker, chat, verification)?**
    → `skills/primitives/` (L2). One primitive per concern — extend the existing one before
    creating a new one.
-4. **Is it about this skills system itself?** → `skills/meta/`.
-5. **Is it company/project-specific?** → It does NOT belong here. Put it in the project,
+5. **Is it about this skills system itself?** → `skills/meta/`.
+6. **Is it company/project-specific?** → It does NOT belong here. Put it in the project,
    the team plugin (e.g. hcp-ai-plugin-marketplace), or wire it via the config `extensions` key.
 
 ## Checklist for every new/edited skill

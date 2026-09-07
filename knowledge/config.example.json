@@ -44,7 +44,15 @@
   "knowledge": {
     "context_doc": null,
     "rules_dir": null,
-    "boundaries_doc": null
+    "boundaries_doc": null,
+    "base_dir": ".ai/knowledge",
+    "sources": {
+      "code": true,
+      "chat": null,
+      "tracker": { "lookback_days": 180 },
+      "docs": { "type": "none", "site": null, "spaces": [], "seed_pages": [] },
+      "observability": { "datadog": null, "sentry": null }
+    }
   },
   "release": {
     "strategy": "merge",

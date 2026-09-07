@@ -1,0 +1,82 @@
+---
+name: learn
+description: >-
+  Agent: Learn. Build or refresh the project's knowledge base from all configured sources
+  (code, chat/Slack, tracker/Jira, docs/Confluence, observability/Datadog/Sentry) so agents
+  have full project context. Orchestrates the learn-from-* skills. Triggers on: learn the
+  project, build knowledge base, refresh knowledge, gather project context, learn from
+  everything, onboard to this project.
+---
+
+# Learn
+
+Build/refresh the project knowledge base by running every configured learner, then
+consolidate. Output format: `~/Development/ai_plugins/knowledge/templates/knowledge-base.md`.
+
+## Config
+
+Resolve the project config first (`.ai/config.json`, else
+`~/.cursor/state/ai-plugins/<project-dir-name>.json`; else run `setup`). Keys used:
+`knowledge.base_dir`, `knowledge.sources.*`.
+
+If `knowledge.base_dir` is null, ask where the KB should live (project `.ai/knowledge/` or
+machine-local) and persist the answer to config.
+
+## Workflow
+
+### 1. Plan the run
+
+Read `knowledge.sources`; list which learners apply and, from `INDEX.md` (if the KB
+exists), when each last ran. Propose the run scope:
+
+```
+Knowledge base: .ai/knowledge (last full run: 2026-08-01)
+Will run: code (stale), chat (#team, 90d), tracker (180d), docs (confluence), observability
+Skipping: none configured out
+Proceed? Or pick a subset.
+```
+
+Let the user narrow the scope (e.g. "just code and slack").
+
+### 2. Run the learners
+
+Run each applicable learner skill, sequentially (they merge into shared files):
+
+| Source config | Learner |
+|---------------|---------|
+| `sources.code` | `learn-from-code` |
+| `sources.chat` | `learn-from-chat` |
+| `sources.tracker` | `learn-from-tracker` |
+| `sources.docs` | `learn-from-docs` |
+| `sources.observability` | `learn-from-observability` |
+
+A learner that can't reach its tool (unauthenticated CLI, missing MCP) reports the blocker
+and is skipped — never fail the whole run.
+
+### 3. Consolidate
+
+After all learners finish:
+
+- Deduplicate across files (same fact from two sources → one entry, both provenance tags)
+- Resolve contradictions in favor of the newer/more primary source; note the change
+- Cross-link: glossary terms used in `decisions.md`/`operations.md` should exist in `domain.md`
+- Rebuild `INDEX.md`: file summaries + per-source freshness table
+
+### 4. Report
+
+```
+Knowledge base refreshed: <base_dir>
+  codebase.md      12 modules, 4 patterns, 3 hotspots     (code)
+  domain.md        +6 terms (24 total)                    (code, docs)
+  decisions.md     +2 decisions                           (chat, tracker)
+  operations.md    +3 recurring failures                  (observability)
+  people.md        ownership map updated                  (chat, tracker)
+  history.md       +1 recurring theme                     (tracker)
+Blockers: sentry-cli not authenticated (observability partial)
+```
+
+## Maintenance mode
+
+When invoked as "update knowledge from this conversation/session": skip the learners and
+distill the current session's durable findings straight into the KB files (same writing
+rules — provenance, distill, stable facts only).

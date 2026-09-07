@@ -52,7 +52,32 @@
   "knowledge": {
     "context_doc": null,
     "rules_dir": "AGENTS.md",
-    "boundaries_doc": null
+    "boundaries_doc": null,
+    "base_dir": "~/.cursor/state/ai-plugins/knowledge/housecall-web",
+    "sources": {
+      "code": true,
+      "chat": {
+        "channels": [
+          { "name": "#pl-squad-accounting-backend", "id": "C05RPTS98D7" },
+          { "name": "#accounting_prod_errors", "id": "C08CYA3NQR0" }
+        ],
+        "lookback_days": 90
+      },
+      "tracker": { "lookback_days": 180 },
+      "docs": {
+        "type": "confluence",
+        "site": "housecall.atlassian.net",
+        "spaces": [],
+        "seed_pages": [
+          "Housecall Deployment Procedure",
+          "CAB Production Change Prereview - Developer Guide"
+        ]
+      },
+      "observability": {
+        "datadog": { "service": null, "env": "production" },
+        "sentry": { "tool": "sentry-cli", "org": null, "projects": [] }
+      }
+    }
   },
   "release": {
     "strategy": "release-branch",

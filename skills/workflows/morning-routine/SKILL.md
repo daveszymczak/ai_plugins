@@ -28,6 +28,9 @@ the briefing covers whatever the project has.
 Use the `chat` skill's scanning mode over `chat.monitor_channels`: direct mentions of me,
 production errors/alerts, unanswered questions to the team, announcements.
 
+When triaging a production alert, check the knowledge base (`knowledge.base_dir`) —
+`operations.md` and `history.md` often already name the failure pattern and response.
+
 ### 1.2 PRs/MRs — review state
 
 Use the `pull-request` skill: list my open PRs/MRs, and for each count unresolved review

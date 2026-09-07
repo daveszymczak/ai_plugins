@@ -47,7 +47,12 @@ Ask only what detection couldn't answer, in this order:
 4. **Verify**: confirm proposed test/lint/typecheck commands; any conditional extra checks?
 5. **Release**: does merging = shipping, or is there a release-branch/tag process?
    If release-branch: format, script, defaults, announcement channel.
-6. **Extensions**: any company process skills a workflow must load (e.g. a CAB/prereview skill)?
+6. **Knowledge base**: where should gathered knowledge live (`knowledge.base_dir` — project
+   `.ai/knowledge/` or machine-local; machine-local when the repo is shared and shouldn't
+   carry personal files)? Which sources may the `learn` skills harvest: code, chat channels,
+   tracker, docs (Confluence site/spaces or in-repo wiki), observability (Datadog service,
+   Sentry org/projects)?
+7. **Extensions**: any company process skills a workflow must load (e.g. a CAB/prereview skill)?
 
 Accept "skip" for anything — write `null`/`"none"` and the workflows will degrade gracefully.
 

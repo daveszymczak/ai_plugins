@@ -29,6 +29,9 @@ If `tracker.type` is `none`, plan from the user's task description instead.
 
 ### 2. Analyze the codebase
 
+If a knowledge base exists (`knowledge.base_dir`), read its `INDEX.md` plus `codebase.md`
+and `domain.md` first — module map, boundaries, and hotspots shortcut the search below.
+
 Search for the relevant code (models, services, controllers, views, tests). Read key files
 to understand:
 

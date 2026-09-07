@@ -72,7 +72,33 @@ skill needs is missing, ask the user for that value and offer to persist it to t
     "context_doc": null,           // project's shared-language doc, e.g. "CONTEXT.md"
     "rules_dir": null,             // project rules the agent must read before coding,
                                    // e.g. ".cursor/rules" or "AGENTS.md"
-    "boundaries_doc": null         // architecture/boundaries doc if the project has one
+    "boundaries_doc": null,        // architecture/boundaries doc if the project has one
+
+    // Gathered knowledge base (built by the `learn` skills, read by all workflows).
+    // Format: knowledge/templates/knowledge-base.md in the ai_plugins repo.
+    "base_dir": ".ai/knowledge",   // where the KB lives; null = no KB in this project
+
+    // Which sources the `learn` skills may harvest. Omit/null a source to skip it.
+    "sources": {
+      "code": true,                // learn-from-code: architecture, patterns, glossary
+      "chat": {                    // learn-from-chat (Slack via chat.post_tool)
+        "channels": null,          // [{name, id}] to harvest; null = chat.monitor_channels
+        "lookback_days": 90
+      },
+      "tracker": {                 // learn-from-tracker (Jira/GitHub issues via tracker.*)
+        "lookback_days": 180
+      },
+      "docs": {                    // learn-from-docs
+        "type": "confluence",      // "confluence" | "wiki-in-repo" | "none"
+        "site": null,              // confluence site (defaults to tracker.site)
+        "spaces": [],              // confluence space keys to search
+        "seed_pages": []           // known canonical page URLs/titles to start from
+      },
+      "observability": {           // learn-from-observability
+        "datadog": null,           // { "service": "...", "env": "production" } via Datadog MCP
+        "sentry": null             // { "tool": "sentry-cli" | "mcp", "org": "...", "projects": [] }
+      }
+    }
   },
 
   "release": {
