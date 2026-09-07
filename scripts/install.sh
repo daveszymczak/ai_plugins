@@ -2,18 +2,21 @@
 # install.sh — symlink skills from this repo into ~/.cursor/skills/
 #
 # Usage:
-#   ./scripts/install.sh              install/refresh all skills (symlinks)
-#   ./scripts/install.sh list         show installed skills and their sources
+#   ./scripts/install.sh              install/refresh all skills + commands (symlinks)
+#   ./scripts/install.sh list         show installed skills/commands and their sources
 #   ./scripts/install.sh uninstall    remove symlinks pointing into this repo
 #
 # Skills are flattened: skills/<category>/<name>/ -> ~/.cursor/skills/<name>
-# Existing real directories with the same name are backed up, never deleted.
+# Commands: commands/<name>.md -> ~/.cursor/commands/<name>.md
+# Existing real files/directories with the same name are backed up, never deleted.
 
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILLS_SRC="$REPO_DIR/skills"
+COMMANDS_SRC="$REPO_DIR/commands"
 TARGET_DIR="${CURSOR_SKILLS_DIR:-$HOME/.cursor/skills}"
+COMMANDS_TARGET="${CURSOR_COMMANDS_DIR:-$HOME/.cursor/commands}"
 BACKUP_DIR="$TARGET_DIR/.backup-pre-ai-plugins"
 
 cmd="${1:-install}"
@@ -49,8 +52,30 @@ case "$cmd" in
       ln -s "$src" "$dest"
       echo "linked: $name -> ${src#$REPO_DIR/}"
     done < <(collect_skills)
+
+    ncmd=0
+    if [[ -d "$COMMANDS_SRC" ]]; then
+      mkdir -p "$COMMANDS_TARGET"
+      for src in "$COMMANDS_SRC"/*.md; do
+        [[ -e "$src" ]] || continue
+        name="$(basename "$src")"
+        dest="$COMMANDS_TARGET/$name"
+        if [[ -L "$dest" ]]; then
+          rm "$dest"
+        elif [[ -e "$dest" ]]; then
+          mkdir -p "$BACKUP_DIR/commands"
+          echo "backup: $dest -> $BACKUP_DIR/commands/$name"
+          mv "$dest" "$BACKUP_DIR/commands/$name"
+        fi
+        ln -s "$src" "$dest"
+        echo "linked: /$( basename "$name" .md) -> commands/$name"
+        ncmd=$((ncmd + 1))
+      done
+    fi
+
     echo
-    echo "Installed ${#names[@]} skills into $TARGET_DIR. Restart Cursor to load changes."
+    echo "Installed ${#names[@]} skills into $TARGET_DIR and $ncmd commands into $COMMANDS_TARGET."
+    echo "Restart Cursor to load changes."
     ;;
 
   list)
@@ -62,16 +87,24 @@ case "$cmd" in
       printf "%-24s -> %s\n" "$(basename "$link")" "${target#$REPO_DIR/}"
       found=$((found + 1))
     done
+    cmds=0
+    for link in "$COMMANDS_TARGET"/*; do
+      [[ -L "$link" ]] || continue
+      target="$(readlink "$link")"
+      [[ "$target" == "$COMMANDS_SRC"* ]] || continue
+      printf "%-24s -> %s\n" "/$(basename "$link" .md)" "${target#$REPO_DIR/}"
+      cmds=$((cmds + 1))
+    done
     echo
-    echo "$found skills installed from $REPO_DIR"
+    echo "$found skills, $cmds commands installed from $REPO_DIR"
     ;;
 
   uninstall)
     removed=0
-    for link in "$TARGET_DIR"/*; do
+    for link in "$TARGET_DIR"/* "$COMMANDS_TARGET"/*; do
       [[ -L "$link" ]] || continue
       target="$(readlink "$link")"
-      [[ "$target" == "$SKILLS_SRC"* ]] || continue
+      [[ "$target" == "$SKILLS_SRC"* || "$target" == "$COMMANDS_SRC"* ]] || continue
       rm "$link"
       echo "removed: $(basename "$link")"
       removed=$((removed + 1))

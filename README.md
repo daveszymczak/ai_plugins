@@ -69,6 +69,16 @@ workflows read for context. Read-only toward external systems.
 | `setup` | Per-project interview → writes the config all workflows read |
 | `writing-skills` | Conventions + checklist for adding skills to this repo |
 
+### Commands (`commands/`)
+
+Thin slash-command launchers for the user-invoked skills, installed into `~/.cursor/commands/`:
+
+`/morning` `/plan-ticket` `/implement` `/review-followup` `/review-all` `/ship` `/learn`
+`/setup-skills`
+
+Each just loads its skill and passes trailing text as the task input. Trigger phrases keep
+working too — commands are a convenience, not a requirement.
+
 ## Per-project config
 
 Workflows resolve config in this order:
@@ -86,7 +96,7 @@ real profile: [knowledge/profiles/housecall-web.json](knowledge/profiles/houseca
 ### Cursor (this machine)
 
 ```bash
-./scripts/install.sh            # symlink all skills into ~/.cursor/skills/
+./scripts/install.sh            # symlink skills into ~/.cursor/skills/ + commands into ~/.cursor/commands/
 ./scripts/install.sh list       # show what's installed and from where
 ./scripts/install.sh uninstall  # remove the symlinks
 ```

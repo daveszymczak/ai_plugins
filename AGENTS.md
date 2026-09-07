@@ -17,6 +17,11 @@ All project-specific values come from the per-project config (see `knowledge/con
 
 `skills/meta/` holds skills about this system itself (`setup`, `writing-skills`).
 
+`commands/` holds thin slash-command launchers (`commands/<name>.md` → `/<name>` in Cursor):
+one per user-invoked skill, frontmatter `description` (quote it — YAML), body = "load skill X,
+trailing text is the input". No logic in commands; logic lives in skills. Adding a
+user-invoked skill → add its command.
+
 ## Invocation rules
 
 - **Workflows** are user-invoked. They orchestrate: they may invoke domain skills and
