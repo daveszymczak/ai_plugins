@@ -55,8 +55,8 @@ delay is at most 1h. Added a comment to make that clearer though.
 - Bullet-point explanations in replies; restating the reviewer's comment back to them
 - The same opener twice in a row; "I've" / "I have" repeatedly
 - Commit hashes or commit links in replies
-- Em dashes (—), en dashes (–), or " — " as connectors. They scream LLM. Commas, periods,
-  or two sentences.
+- Em dashes (—) and en dashes (–), anywhere. They scream LLM. Prefer commas, periods, or
+  two sentences; if a dash is genuinely needed, use a regular hyphen-dash (`-`).
 - Formulaic headers ("Re @person — topic:"); corporate filler; hedging padding
 
 ## Chat messages

@@ -39,6 +39,8 @@ Delete or rewrite on sight:
 
 Rewrite rules: shorter sentences, active voice, concrete verbs, keep the author's actual
 facts and terminology, one idea per sentence, delete anything that adds no information.
+Replace em/en dashes with a comma, period, or two sentences; where a dash truly belongs,
+use a regular hyphen-dash (`-`), never `—` or `–`.
 
 ## Slop catalog — code
 
