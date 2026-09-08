@@ -27,7 +27,7 @@ This skill is the checklist form of it.
    creating a new one.
 5. **Is it about this skills system itself?** → `skills/meta/`.
 6. **Is it company/project-specific?** → It does NOT belong here. Put it in the project,
-   the team plugin (e.g. hcp-ai-plugin-marketplace), or wire it via the config `extensions` key.
+   a team/company plugin repo, or wire it via the config `extensions` key.
 
 ## Checklist for every new/edited skill
 
@@ -42,7 +42,7 @@ This skill is the checklist form of it.
 - [ ] Confirmation gates marked mandatory where the skill posts, pushes, or mutates anything
       external.
 - [ ] New config keys? Update `knowledge/config.schema.md`, `config.example.json`, and
-      affected profiles in `knowledge/profiles/`.
+      affected machine-local configs in `~/.cursor/state/ai-plugins/`.
 - [ ] Register the skill in the repo `README.md` catalog table.
 - [ ] Re-run `scripts/install.sh` so the symlink set picks it up.
 

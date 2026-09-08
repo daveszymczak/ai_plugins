@@ -31,9 +31,8 @@ ls AGENTS.md CLAUDE.md CONTEXT.md .cursor/rules 2>/dev/null            # knowled
 From `package.json` scripts / `Gemfile` / `Makefile`, propose `verify.test` and `verify.lint`
 commands. From the remote, propose `source_control.host`, `cli`, `project`, `base_url`.
 
-Check for an existing profile in the ai_plugins repo's `knowledge/profiles/` matching the
-project name — if found, offer to use it as the starting point. (Locate the repo via
-`readlink ~/.cursor/skills/setup` — the repo root is two directories up from the target.)
+Check `~/.cursor/state/ai-plugins/` for an existing config matching the project name —
+if found, offer to use it as the starting point.
 
 ## Step 2: Interview the gaps
 

@@ -18,7 +18,7 @@ machine after `install.sh`.
 | L5→L1 Learners | `skills/learn/` | Knowledge-gathering workflows that build each project's L1 knowledge base |
 | L3 Domain skills | `skills/domain/` | Universal engineering discipline (review, testing, standards) |
 | L2 Primitive skills | `skills/primitives/` | Model-invoked tool adapters (git, PR, tracker, chat, verify) |
-| L1 Knowledge | `knowledge/` | Project profiles and doc templates (config contract lives in `skills/meta/setup/references/`). Per-project knowledge bases live in each project (`knowledge.base_dir`), built by the learners |
+| L1 Knowledge | `skills/meta/setup/references/`, `skills/learn/learn/templates/` | Config contract and doc templates. Per-project knowledge bases live in each project (`knowledge.base_dir`), built by the learners; real configs stay machine-local (`~/.cursor/state/ai-plugins/`) |
 | L0 Runtime | documented in `README.md` | CLIs/MCPs each primitive needs (`gh`, `glab`, `acli`, `slack-cli`) |
 
 `skills/meta/` holds skills about this system itself (`setup`, `writing-skills`).
@@ -79,8 +79,8 @@ Body conventions:
 
 ## The universality rule
 
-A skill is universal when the same SKILL.md text works in housecall-web, a personal side
-project, and a brand-new repo. Test every edit against that bar:
+A skill is universal when the same SKILL.md text works in a large company monolith, a
+personal side project, and a brand-new repo. Test every edit against that bar:
 
 - Tool choice (`glab` vs `gh`, Jira vs GitHub issues, Slack vs nothing) → config, handled by primitives.
 - Names, IDs, channels, URLs, labels, commands → config.
@@ -95,11 +95,11 @@ project, and a brand-new repo. Test every edit against that bar:
 
 Schema: `skills/meta/setup/references/config.schema.md`. Example:
 `skills/meta/setup/references/config.example.json`.
-Real profile: `knowledge/profiles/housecall-web.json`.
 
 ## Do not
 
-- Do not commit machine-local state or secrets. Config files with private IDs stay in
-  `knowledge/profiles/` only if you're comfortable with them in this repo's remote.
+- Do not commit machine-local state, secrets, or any company/project-specific data. Real
+  configs with private IDs live only in `~/.cursor/state/ai-plugins/` — this repo stays
+  independent of any employer or project.
 - Do not add plugin.json / marketplace machinery. This repo is a plain skills.sh-compatible
   tree (`skills/**/SKILL.md`) plus `scripts/install.sh`.

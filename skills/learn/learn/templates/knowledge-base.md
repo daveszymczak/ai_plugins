@@ -73,7 +73,7 @@ Read this first. Files below; trust freshness dates.
 ```markdown
 - **Archival cascade** — nightly pipeline that snapshots org financials to S3 and marks
   reports immutable. NOT the same as "export" (user-triggered). [source: code
-  app/components/accounting/archival/, slack #team 2026-06-02]
+  app/components/billing/archival/, slack #team 2026-06-02]
 ```
 
 `decisions.md`:

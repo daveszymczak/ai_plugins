@@ -3,6 +3,19 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versions are informal milestones,
 not releases.
 
+## [0.8.0] - 2026-09-08
+
+### Removed
+- All company/project-specific content: the work project profile (config + MR description
+  template) moved out of the repo to machine-local `~/.cursor/state/ai-plugins/`; the
+  `knowledge/` directory is gone (its `CONTEXT.md` template now lives in
+  `skills/meta/setup/references/`). The repo is fully independent of any employer or
+  project — real configs never get committed here.
+
+### Changed
+- `setup` looks for existing configs in `~/.cursor/state/ai-plugins/` instead of a
+  repo-hosted profiles directory; docs and examples scrubbed of company references.
+
 ## [0.7.0] - 2026-09-07
 
 All "act on" findings from the 7-model adversarial review, applied.
@@ -51,8 +64,8 @@ All "act on" findings from the 7-model adversarial review, applied.
   interactive `learn` orchestrator.
 - `install.sh`: backups moved to `~/.cursor/state/ai-plugins/backups/<timestamp>/`
   (outside the scanned skills dir); foreign symlinks backed up instead of clobbered.
-- housecall profile: `extensions.implement` is a structured object pointing at the real
-  installed `cab-prereview` path; MR template checkboxes start unchecked with a
+- work project profile: `extensions.implement` is a structured object pointing at the
+  real installed extension skill path; MR template checkboxes start unchecked with a
   check-only-what-happened rule.
 - `AGENTS.md`: `review-all` → `review-followup` declared as an orchestrator exception;
   workflow config-key declarations completed.
@@ -125,16 +138,15 @@ All "act on" findings from the 7-model adversarial review, applied.
   (`code-review`, `testing-patterns`, `coding-standards`), `skills/primitives/`
   (`source-control`, `pull-request`, `tracker`, `chat`, `verify`), `skills/meta/`
   (`setup`, `writing-skills`).
-- Per-project config contract (`knowledge/config.schema.md`, example, housecall-web
-  profile): tool adapters select gh/glab, Jira/GitHub issues, Slack/none by config;
-  workflows carry no hard-coded company values.
+- Per-project config contract (schema + example): tool adapters select gh/glab,
+  Jira/GitHub issues, Slack/none by config; workflows carry no hard-coded company values.
 - `scripts/install.sh`: symlink installer into `~/.cursor/skills/` with backups.
 - `AGENTS.md` authoring conventions (layer placement, invocation rules, universality
   rule) and README catalog.
-- Migrated and genericized the personal Housecall skills (`implement`, `analyze-ticket`
-  → `plan-ticket`, `mr-followup` → `review-followup`, `mr-review-all` → `review-all`,
-  `create-release-branch` → `ship`, `morning-routine`); Housecall specifics extracted
-  to `knowledge/profiles/housecall-web.json`.
+- Migrated and genericized prior work-specific personal skills (`implement`,
+  `analyze-ticket` → `plan-ticket`, `mr-followup` → `review-followup`, `mr-review-all`
+  → `review-all`, `create-release-branch` → `ship`, `morning-routine`); company
+  specifics extracted to a per-project config profile.
 
 ## Known issues
 

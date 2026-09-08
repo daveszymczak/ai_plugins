@@ -126,8 +126,8 @@ skill needs is missing, ask the user for that value and offer to persist it to t
   // Key = workflow name, value = list of { skill, path, when }. `path` must exist —
   // workflows stop and report when it doesn't (mandatory steps never silently skip).
   "extensions": {
-    // "implement": [{ "skill": "cab-prereview",
-    //                 "path": "~/.cursor/skills/cab-prereview/SKILL.md",
+    // "implement": [{ "skill": "compliance-review",
+    //                 "path": "~/.cursor/skills/compliance-review/SKILL.md",
     //                 "when": "change ships to production" }]
   }
 }
@@ -140,5 +140,5 @@ skill needs is missing, ask the user for that value and offer to persist it to t
 - Command templates use `{files}`, `{name}`, `{date}` placeholders; the skill substitutes them.
 - Numeric IDs (`assignee_id`, `reviewer_ids`, `project_id`) are only needed when the chosen
   CLI/API requires them; username-based CLIs (`gh`) can leave them null.
-- See `config.example.json` for a minimal generic example and `profiles/housecall-web.json`
-  for a fully-populated real one.
+- See `config.example.json` for a minimal generic example. Real configs live machine-local
+  in `~/.cursor/state/ai-plugins/` — private IDs never belong in this repo.

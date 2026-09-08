@@ -1,8 +1,8 @@
 # ai_plugins
 
 Personal, universal AI skills — usable in any project. Workflows are config-driven: the
-same `implement` skill works in housecall-web, a side project, or a fresh repo; a small
-per-project config supplies the specifics (git host, tracker, chat, commands).
+same `implement` skill works in a company monolith, a side project, or a fresh repo; a
+small per-project config supplies the specifics (git host, tracker, chat, commands).
 
 Changes are tracked in [CHANGELOG.md](CHANGELOG.md).
 
@@ -13,8 +13,7 @@ L5 Workflows      ticket -> plan -> build -> ship -> talk        skills/workflow
 L4 Composed       implement / review / ship                      skills/workflows/
 L3 Domain         review, testing, coding standards              skills/domain/
 L2 Primitives     branch, PR, tracker, chat, verify              skills/primitives/
-L1 Knowledge      config contract + templates (in skill dirs),   skills/meta/setup/references/,
-                  project profiles                               knowledge/
+L1 Knowledge      config contract + doc templates                skills/meta/setup/references/
                   + per-project knowledge bases                  built by skills/learn/
 L0 Runtime        Cursor + MCP + gh/glab/acli/slack-cli          (below)
 ```
@@ -109,8 +108,11 @@ Workflows resolve config in this order:
 3. Neither → the `setup` skill interviews you and writes one
 
 Contract: [skills/meta/setup/references/config.schema.md](skills/meta/setup/references/config.schema.md) ·
-example: [skills/meta/setup/references/config.example.json](skills/meta/setup/references/config.example.json) ·
-real profile: [knowledge/profiles/housecall-web.json](knowledge/profiles/housecall-web.json)
+example: [skills/meta/setup/references/config.example.json](skills/meta/setup/references/config.example.json)
+
+Real configs (with private IDs, channels, reviewers) live machine-local in
+`~/.cursor/state/ai-plugins/` — never in this repo, which stays independent of any
+employer or project.
 
 ## Install
 
@@ -160,9 +162,6 @@ backups outside the skills dir). Details in [CHANGELOG.md](CHANGELOG.md).
 
 Deliberately not adopted from the review: `disable-model-invocation` on workflows (trigger
 phrases like "good morning" are the primary UX here) and merging commands into skills.
-
-The `knowledge/profiles/housecall-web.json` profile intentionally contains internal
-identifiers (reviewers, channel IDs, hosts) — keep this repo private.
 
 ## Authoring
 
