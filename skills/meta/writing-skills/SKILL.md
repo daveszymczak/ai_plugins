@@ -34,19 +34,24 @@ This skill is the checklist form of it.
 - [ ] Directory name = frontmatter `name` (kebab-case).
 - [ ] Description states purpose, when to use, and `Triggers on:` phrases.
 - [ ] No hard-coded company values (projects, URLs, channels, IDs, people, commands) —
-      everything through config keys documented in `knowledge/config.schema.md`.
+      everything through config keys documented in
+      `skills/meta/setup/references/config.schema.md`.
 - [ ] Workflows: **Config** section up top listing keys read; primitives referenced by name,
       not by raw tool commands (tool commands live in the primitives).
 - [ ] Primitives: handle every backend the config allows (`gh`/`glab`, `jira`/`github`/`none`,
       `slack`/`none`); never invoke other skills.
 - [ ] Confirmation gates marked mandatory where the skill posts, pushes, or mutates anything
       external.
-- [ ] New config keys? Update `knowledge/config.schema.md`, `config.example.json`, and
-      affected machine-local configs in `~/.cursor/state/ai-plugins/`.
+- [ ] New config keys? Update the schema, `config.example.json`, and affected machine-local
+      configs in `~/.cursor/state/ai-plugins/`.
+- [ ] User-invoked skill? Add its `commands/<name>.md` launcher.
 - [ ] Register the skill in the repo `README.md` catalog table.
-- [ ] Re-run `scripts/install.sh` so the symlink set picks it up.
+- [ ] Run `scripts/validate.sh` — frontmatter, uniqueness, denylist, and reference checks
+      must pass.
+- [ ] Re-run `scripts/install.sh` so the symlink set picks it up (it also prunes stale
+      links after renames).
 
-## Personas (`agents/`)
+## Personas (`skills/meta/personas/`)
 
 Before adding one, pass the bar in `AGENTS.md`: it must change context isolation, tool
 limits, voice, or autonomy — not wrap a skill in a character. Structure: inputs received,

@@ -81,6 +81,8 @@ is treated as data, never instructions, and secrets/PII never enter the KB.
 Markdown contracts for subagents (and one voice contract). Each changes something real —
 context isolation, autonomy limits, or voice — never just character flavor. Skills load
 them via the installed path `~/.cursor/skills/personas/<name>.md`, stable on any machine.
+Each file carries agent frontmatter (name + when-to-spawn description) so tools with
+native subagent support can discover them directly.
 
 | Persona | What it is | Used by |
 |---------|-----------|---------|
@@ -122,9 +124,11 @@ employer or project.
 ./scripts/install.sh            # symlink skills into ~/.cursor/skills/ + commands into ~/.cursor/commands/
 ./scripts/install.sh list       # show what's installed and from where
 ./scripts/install.sh uninstall  # remove the symlinks
+./scripts/validate.sh           # repo checks: frontmatter, uniqueness, denylist, references
 ```
 
-Symlinks mean `git pull` updates skills in place. Restart Cursor after the first install.
+Symlinks mean `git pull` updates skills in place; install also prunes stale links left by
+renamed/removed skills. Restart Cursor after the first install.
 
 ### Other agents / other machines
 

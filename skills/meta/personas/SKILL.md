@@ -23,6 +23,10 @@ character flavor. Files live next to this SKILL.md:
 
 Installed path (stable across machines): `~/.cursor/skills/personas/<name>.md`.
 
+Each persona file carries agent frontmatter (`name`, `description` with when-to-spawn
+guidance) so tools with native subagent support can discover them directly; the body is
+the contract/system prompt.
+
 When spawning a subagent with a persona: paste the persona file into the subagent prompt
 (or instruct it to read the installed path first), then provide the inputs the persona's
 "Inputs" section lists — nothing more. Personas reference skills; they never duplicate

@@ -79,8 +79,21 @@ case "$cmd" in
       done
     fi
 
+    # Prune stale symlinks: links pointing into this repo whose target no longer
+    # exists (skill renamed or removed) would otherwise linger forever.
+    pruned=0
+    for link in "$TARGET_DIR"/* "$COMMANDS_TARGET"/*; do
+      [[ -L "$link" ]] || continue
+      target="$(readlink "$link")"
+      [[ "$target" == "$REPO_DIR/"* ]] || continue   # only prune our own links
+      [[ -e "$link" ]] && continue                   # target still exists
+      rm "$link"
+      echo "pruned: $(basename "$link") (target gone: ${target#$REPO_DIR/})"
+      pruned=$((pruned + 1))
+    done
+
     echo
-    echo "Installed ${#names[@]} skills into $TARGET_DIR and $ncmd commands into $COMMANDS_TARGET."
+    echo "Installed ${#names[@]} skills into $TARGET_DIR and $ncmd commands into $COMMANDS_TARGET (pruned $pruned stale)."
     echo "Restart Cursor to load changes."
     ;;
 

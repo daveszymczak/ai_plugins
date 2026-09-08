@@ -67,6 +67,23 @@ Read this first. Files below; trust freshness dates.
   strings, or customer personal data into the KB — even when found in the source.
   Reference the source location instead ("credentials rotate per runbook X").
 
+## Freshness and volatility
+
+A distilled copy of volatile data goes silently wrong — an ownership entry can @-mention
+someone who left months ago and nothing signals it. Rules:
+
+- **Freshness bands** (from the provenance/INDEX dates): <30 days fresh; 30–90 days aging;
+  >90 days stale. Workflows may rely on fresh entries, should double-check aging ones when
+  the action is visible to others, and must **re-verify stale entries via the live tool**
+  before acting on them.
+- **Volatile facts** — ownership, team membership, reviewer maps, monitor lists
+  (`people.md` and parts of `operations.md`) — are hints, not truth. Before @-mentioning,
+  assigning, or routing based on them, confirm against the live source (chat/tracker/
+  observability) if the entry is past the fresh band. Stable facts (decisions, glossary,
+  architecture) don't need this.
+- Learners prune or re-date volatile entries on every run; an entry that can't be
+  re-confirmed gets `(unverified <date>)` rather than silent retention.
+
 ## Entry examples
 
 `domain.md`:

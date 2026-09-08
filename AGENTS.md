@@ -93,6 +93,10 @@ personal side project, and a brand-new repo. Test every edit against that bar:
 2. `~/.cursor/state/ai-plugins/<project-dir-name>.json` (machine-local).
 3. Neither exists → run the `setup` skill (`skills/meta/setup/SKILL.md`) to create one.
 
+Missing individual keys never fail a run: resolve automatically where possible, confirm,
+persist back (lazy bootstrap — protocol and resolution hints in the schema). Only ask for
+keys the current run needs. Headless: missing required key = stop, never invent.
+
 Schema: `skills/meta/setup/references/config.schema.md`. Example:
 `skills/meta/setup/references/config.example.json`.
 
@@ -103,3 +107,11 @@ Schema: `skills/meta/setup/references/config.schema.md`. Example:
   independent of any employer or project.
 - Do not add plugin.json / marketplace machinery. This repo is a plain skills.sh-compatible
   tree (`skills/**/SKILL.md`) plus `scripts/install.sh`.
+
+## Verify before committing
+
+Run `scripts/validate.sh` after any skill/command/persona edit. It checks SKILL.md
+frontmatter (name = directory, description present), name uniqueness across categories,
+persona and command frontmatter, JSON validity, the company/personal-identifier denylist,
+and that every `~/.cursor/skills/<name>/` reference points at a skill that exists in this
+repo. All checks must pass before a commit.

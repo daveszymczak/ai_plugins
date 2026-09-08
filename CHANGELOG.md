@@ -3,6 +3,34 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versions are informal milestones,
 not releases.
 
+## [0.9.0] - 2026-09-08
+
+Patterns adopted from reviewing a mature multi-tool plugin marketplace.
+
+### Added
+- `scripts/validate.sh`: frontmatter checks (SKILL.md name = directory, descriptions
+  present, persona + command frontmatter), skill-name uniqueness across categories, JSON
+  validity, a company/personal-identifier denylist (machine-enforces repo independence),
+  and verification that every `~/.cursor/skills/<name>/` reference resolves to a skill in
+  the repo. Wired into `AGENTS.md` and the `writing-skills` checklist.
+- Lazy config bootstrap protocol in the schema: a missing key is resolved automatically
+  where possible (per-key resolution-hint table), confirmed, and persisted — only keys the
+  current run needs; headless runs stop on missing required keys instead of inventing.
+- KB freshness bands (<30d fresh / 30–90d aging / >90d stale → re-verify via live tool)
+  and a volatility rule: ownership/people/monitor facts are hints, confirmed against the
+  live source before @-mentions or routing; `learn` consolidation re-dates or marks
+  `(unverified)` volatile entries.
+- Persona files carry native agent frontmatter (`name` + when-to-spawn `description`) so
+  tools with subagent support can auto-discover them.
+
+### Fixed
+- `install.sh` prunes stale symlinks (skill renamed/removed → old link removed) instead of
+  leaving them dangling forever.
+- `pull-request` (GitLab): discussions fetched with `--paginate` and merged via
+  `jq -s 'add'` (pagination emits one JSON array per page — an unpaginated call silently
+  truncates at 20 and a target note reads as "not found"); system/label threads excluded
+  via `.notes[0].system == false`.
+
 ## [0.8.0] - 2026-09-08
 
 ### Removed

@@ -94,21 +94,32 @@ glab api "/projects/<pid>/merge_requests?author_username=$GL_USER&state=opened&p
 ### Unresolved review threads for an MR
 
 ```bash
+# --paginate is mandatory: the endpoint truncates at 20 per page, and a target note past
+# the cutoff silently reads as "not found". Pagination emits one top-level JSON array PER
+# PAGE (concatenated documents, not one array) — merge with `jq -s 'add'` before filtering.
 DISC_FILE=$(mktemp)
-glab api "/projects/<pid>/merge_requests/$MR_IID/discussions?per_page=100" > "$DISC_FILE"
+glab api --paginate "/projects/<pid>/merge_requests/$MR_IID/discussions?per_page=100" \
+  | jq -s 'add' > "$DISC_FILE"
 
-# Unresolved threads (individual_note == true are standalone comments, not review threads;
-# `resolved` can be null on non-resolvable threads — treat null as unresolved)
-jq '[.[] | select(.individual_note == false) | select((.notes[0].resolved // false) | not) | {
+# Unresolved review threads. Filters:
+#   individual_note == false  — standalone comments are not review threads
+#   .notes[0].system == false — excludes system/label/activity threads
+#   resolved can be null on non-resolvable threads — treat null as unresolved
+jq '[.[] | select(.individual_note == false) | select(.notes[0].system == false)
+  | select((.notes[0].resolved // false) | not) | {
   discussion_id: .id, note_id: .notes[0].id, author: .notes[0].author.username,
   body: .notes[0].body, file_path: (.notes[0].position.new_path // "N/A"),
   line: (.notes[0].position.new_line // "N/A"), created_at: .notes[0].created_at
 }]' "$DISC_FILE"
 
 # "New" = no reply from me yet
-jq '[.[] | select(.individual_note == false) | select((.notes[0].resolved // false) | not)
+jq '[.[] | select(.individual_note == false) | select(.notes[0].system == false)
+  | select((.notes[0].resolved // false) | not)
   | select([.notes[] | .author.username] | any(. == "'$GL_USER'") | not)] | length' "$DISC_FILE"
 ```
+
+To restrict to diff-anchored threads only, additionally filter
+`select(.notes[0].type == "DiffNote")`.
 
 MR for the current branch: `glab mr view` (parse `number:`), or ask the user.
 

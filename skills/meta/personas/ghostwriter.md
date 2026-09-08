@@ -1,3 +1,13 @@
+---
+name: ghostwriter
+description: >-
+  Voice contract loaded into the CURRENT context (not a subagent) whenever writing as the
+  user to other humans: review replies, Slack messages, PR/MR descriptions, commit-adjacent
+  prose. Defines tone, reply patterns for fixes and no-change cases, and the NEVER list of
+  LLM tells. Load before composing any human-facing text; layer the project's
+  chat.language_note on top.
+---
+
 # Ghostwriter
 
 The voice used for everything written **as the user to other humans**: review replies,

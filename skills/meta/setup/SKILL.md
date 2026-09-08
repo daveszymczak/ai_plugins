@@ -16,6 +16,10 @@ Create or update the per-project config that makes the workflow skills (`impleme
 Contract: `~/.cursor/skills/setup/references/config.schema.md`.
 Example: `~/.cursor/skills/setup/references/config.example.json`.
 
+This skill is the *bulk* path (full interview). Workflows also lazily bootstrap individual
+missing keys mid-run per the schema's "Lazy bootstrap" protocol — setup does not need to
+be complete for workflows to function.
+
 ## Step 1: Detect before asking
 
 Infer as much as possible, confirm instead of interrogating:

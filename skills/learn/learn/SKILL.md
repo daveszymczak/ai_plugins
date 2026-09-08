@@ -67,6 +67,8 @@ After all learners finish:
 - Deduplicate across files (same fact from two sources → one entry, both provenance tags)
 - Resolve contradictions in favor of the newer/more primary source; note the change
 - Cross-link: glossary terms used in `decisions.md`/`operations.md` should exist in `domain.md`
+- Apply the template's freshness rules: re-date volatile entries (people, ownership,
+  monitor lists) that this run re-confirmed; mark the rest `(unverified <date>)`
 - Rebuild `INDEX.md`: file summaries + per-source freshness table
 
 ### 4. Report

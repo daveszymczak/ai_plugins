@@ -9,8 +9,32 @@ hard-coding values. This document is the schema.
 2. `~/.cursor/state/ai-plugins/<project-dir-name>.json` (machine-local, keeps the project repo clean).
 3. Neither found → run the `setup` skill to interview the user and write one.
 
-A workflow resolves config **once, at the start**, and passes values along. If a key a
-skill needs is missing, ask the user for that value and offer to persist it to the config.
+A workflow resolves config **once, at the start**, and passes values along.
+
+## Lazy bootstrap — never fail on a missing key
+
+A missing key is not an error. When a step actually needs a key that's absent:
+
+1. **Resolve it automatically** where possible (hints below).
+2. **Show the value and confirm** with the user.
+3. **Persist it** back to the config file (create nested objects as needed).
+
+Only ask for keys the *current run* needs — a review-followup run never prompts for
+release config. In headless mode (no user to confirm) a missing required key is a hard
+stop, reported as such — never invent a value.
+
+### Resolution hints
+
+| Key | How to resolve |
+|-----|----------------|
+| `source_control.host/cli/project/base_url` | `git remote get-url origin` |
+| `source_control.default_branch` | `git symbolic-ref refs/remotes/origin/HEAD` |
+| `source_control.project_id` | `glab api "projects/<url-encoded-path>" \| jq .id` |
+| `review.reviewer_ids` / `assignee_id` | `glab api "/users?username=<name>" \| jq '.[0].id'` |
+| `tracker.ticket_pattern` | infer from recent branch names (`git branch -a`) |
+| `tracker.review_transition_id` | list the issue's transitions, match target status |
+| `verify.test/lint/typecheck` | `package.json` scripts, `Gemfile`, `Makefile` |
+| `chat.monitor_channels[].id` | slack-cli channel search by name |
 
 ## Schema
 
