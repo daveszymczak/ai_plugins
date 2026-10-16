@@ -48,6 +48,8 @@ Ask only what detection couldn't answer, in this order:
    (GitLab needs numeric IDs: look them up via `glab api /users?username=X` and store them.)
 3. **Chat**: Slack or nothing? If Slack: posting tool (slack-cli or MCP), review-request
    channel, channels to scan in the morning routine, the user's member ID, any tone/lingo notes.
+   Optional `chat.writing_doc`: a path to a markdown file in this project with the person's
+   voice and worked examples. Leave null when there is nothing project-specific to add.
 4. **Verify**: confirm proposed test/lint/typecheck commands; any conditional extra checks?
 5. **Release**: does merging = shipping, or is there a release-branch/tag process?
    If release-branch: format, script, defaults, announcement channel.

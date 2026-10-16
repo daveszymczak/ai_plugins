@@ -57,6 +57,12 @@ Remove while keeping behavior identical:
   delegate
 - **Naming inflation**: `handleProcessData`, `Manager`/`Helper`/`Util` classes,
   `dataObject`, `result2`; rename to what the thing IS in domain language
+- **Compat shims for your own code**: `respond_to?`/feature checks against a library the
+  team owns, "accept either shape" parsing of an internal contract
+- **Braided paths**: a new mode threaded through an old loop as `x ? new : old` on every
+  line; split into two methods chosen once
+- **Imagined-case comments**: comments that justify code with a scenario nobody showed
+  exists ("in case an ID-less request arrives"); cut the comment and the branch together
 - **Leftovers**: debug prints, commented-out code, unused imports/variables, dead branches
 - **Test slop**: asserts that can't fail (`expect(x).toBeDefined()` after constructing x),
   mocking the class under test, test names like "should work correctly"
@@ -79,3 +85,6 @@ user's OK; flag instead of renaming when the symbol is exported.
 Not everything terse is good and not every list is slop — keep structure that carries real
 information (tables of real options, numbered steps someone follows). The test: would a
 senior engineer writing quickly have produced this line? If yes, keep it.
+
+The opposite failure — text so compressed only its author can read it — is not slop and
+this skill will not fix it. Use `plain-writing` for that.

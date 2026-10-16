@@ -38,6 +38,27 @@ remains undecided. Never "improve" a codebase's conventions mid-task.
 - Composition over inheritance; inheritance only for true is-a with stable contracts
 - Value objects for concepts that travel together (money+currency, range endpoints)
 
+## Do not guess or assume
+
+- No assumptions. A fallback, guard, default, or invented caller is a new requirement. It needs a
+  ticket line, a written decision, or a schema/call site you just read.
+- If you do not know which identifier to send to a vendor, stop. Do not pick one
+  and fall back to another.
+- Do not add "just in case" branches for cases you have not proven exist.
+- Do not work around your own dependencies. If a shared library lacks a field, change the
+  library or stop using the field. No `respond_to?`, `typeof x.foo`, or version sniffing
+  against code your team owns: that branch never runs, or runs only by accident.
+
+## Adding a path next to existing code
+
+- A new engine, vendor, or strategy next to an old one gets its own method or class.
+  Choose it once at the top (`if new_path then new_results else old_results`), then let
+  each path read straight through.
+- Leave the old path as it was. If you have to change it, the diff against main should
+  show why.
+- If a function gains a second `if new_path` or `x ? new : old` on the same condition,
+  split it.
+
 ## Errors
 
 - Fail fast at boundaries; validate input where it enters the system, then trust it
@@ -55,3 +76,7 @@ remains undecided. Never "improve" a codebase's conventions mid-task.
 
 - Comments explain WHY (constraints, gotchas, links to decisions), never narrate WHAT
 - Delete commented-out code; version control remembers
+- Keep existing comments unless they became wrong. Edit the words that changed; do not
+  rewrite a comment someone else wrote into your own phrasing
+- A comment about an edge case names the real caller or input that hits it. A comment
+  about a case you only imagined goes, together with the code it explains
