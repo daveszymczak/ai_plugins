@@ -3,6 +3,111 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versions are informal milestones,
 not releases.
 
+## [0.10.4] - 2026-10-16
+
+### Added
+- `plan-ticket` loads `extensions.plan-ticket` (stops when a listed path is missing).
+
+## [0.10.3] - 2026-10-15
+
+### Added
+- `/review-branch` command: self-review of the current branch via `code-review`.
+
+### Fixed
+- `code-review`: no hardcoded `origin`/default branch (base from user, PR, or the remote's
+  HEAD, else ask); untracked files are included; the base used is stated.
+- README: `ghostwriter` used-by list no longer names `chat`.
+
+## [0.10.2] - 2026-10-15
+
+### Changed
+- `chat` and `tracker` no longer load other skills. They take finished text from the
+  caller, check it (placeholders, links, resolved target), and post. Voice
+  (`personas/ghostwriter.md`), shape (`plain-writing`), and the "Before sending" check
+  moved into `implement` (review request), `ship` (new "Announcements" section), and
+  `plan-ticket` (ticket comment).
+- `chat`: the review-request template moved to `implement`.
+
+### Added
+- `chat`: thread read and thread reply via `slack_cli.rb thread|reply` (`slack-cli`).
+
+## [0.10.1] - 2026-10-15
+
+### Fixed
+- `tracker`: acli commands were wrong (`comment TICKET --body` does not exist). Now
+  `comment create --key`, `comment list --key --paginate --json` (one JSON object per
+  page, merged with `jq -s`), `view --fields '*navigable,comment'` (`*navigable` alone
+  omits comments), `transition --key --status --yes`. ADF note for formatted comments.
+- `verify`: untracked new files were never linted or tested; now included via
+  `git ls-files --others --exclude-standard`.
+- `pull-request` (GitHub): review threads were capped at 100 with no pagination; now
+  `--paginate` with `pageInfo`, truncated threads reported, outdated threads included.
+
+### Changed
+- All primitives open with a "No guessing" block: config checked against the live
+  source, no fallback defaults, incomplete reads reported as incomplete, writes read back.
+- `source-control`: preflight (repo root, remote, status); default branch checked against
+  the remote's HEAD; no hard-coded `origin`; branch-name collision check; push confirmed.
+- `pull-request`: repo resolved from the remote, current PR via `gh pr view`, draft only
+  on request, read-back after create, review bodies and top-level comments fetched, a
+  thread awaits me when its last comment is not mine.
+- `tracker`: whole ticket including all comments; acceptance criteria quoted or reported
+  missing; empty search is not "no work"; transition errors reported as they are.
+- `chat`: channel resolved to one name + ID, people only from resolved user IDs, no
+  silent tool switch, lookback window fully paged, permalink after posting.
+- `verify`: `{name}` built only from test names actually read; "no test found" instead
+  of assumed coverage; skipped/not-configured/not-run reported distinctly; exact command
+  and exit code per gate; flaky re-runs reported as flaky.
+- AGENTS.md and `writing-skills`: the no-guessing contract for primitives.
+
+## [0.10.0] - 2026-10-15
+
+### Added
+- `prove-it` (domain): evidence standard for code hunks, review findings, and prepared
+  text. Necessity and validity gates, a severity gate, and a gather-draft-double-check-
+  present pass with the verification table shown before any draft.
+- `review-pr` (workflow) and `/review-pr`: review someone else's PR/MR with a proof row
+  per finding; postable comments only when asked, never posted without confirmation.
+- `extensions.code-review`, `extensions.review-followup`, `extensions.review-pr`: projects
+  plug their review bar into the universal skills.
+
+### Changed
+- `code-review`: full effective diff against the base branch, slop audit table, proof per
+  finding.
+- `review-followup`: `prove-it` gates before commit and before showing replies; new
+  "Learn from the review" phase proposes rule additions for preventable comments.
+- `plan-ticket`: context pass before planning (all comments, epic and siblings, linked
+  and vendor docs, prior plans), message producers/consumers, legacy parity, multi-repo
+  prerequisites, and "Open questions" / "Sources reviewed" sections. Optional
+  `knowledge.plans_dir` saves plans to a file.
+
+## [0.9.2] - 2026-10-15
+
+### Changed
+- Rules against code that looks AI-generated, written after a reviewer called a PR
+  sloppy. `coding-standards`: no compat checks against your own libraries, a new path
+  next to an old one gets its own method and leaves the old one alone, keep existing
+  comments, no comments about imagined cases. `code-review`: name the input for every
+  guard, one path per method, compare edited comments with the original. `unslop`:
+  catalog entries for compat shims, braided paths, and imagined-case comments.
+  `review-followup`: minimal means smallest correct code, prefer fixes that remove code,
+  restructure instead of adding another branch.
+
+## [0.9.1] - 2026-09-10
+
+### Added
+- `plain-writing` (domain): shapes for tickets, decision pages, PR descriptions, and chat
+  messages, plus plain-language rules and a self-test. Written after a teammate could not
+  parse compressed ticket text; complements `unslop` (which removes filler, not density).
+  Referenced from `plan-ticket` (ticket descriptions), `implement` (PR description and
+  review request), and `unslop` (calibration note).
+- No assumptions in human-facing drafts or in code that lacks a citation. Before a chat
+  post, ticket comment, review reply, or PR description is shown for confirmation, check
+  that every fact was verified and that names, ids, and links match the source.
+- Optional `chat.writing_doc`: a path, in the project config, to a local markdown file
+  with that project's voice and worked examples. `ghostwriter` and `plain-writing` read
+  it only when set. The universal skills stay free of any one team's names and examples.
+
 ## [0.9.0] - 2026-09-08
 
 Patterns adopted from reviewing a mature multi-tool plugin marketplace.

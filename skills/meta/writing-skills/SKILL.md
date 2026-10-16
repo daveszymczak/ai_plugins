@@ -40,6 +40,9 @@ This skill is the checklist form of it.
       not by raw tool commands (tool commands live in the primitives).
 - [ ] Primitives: handle every backend the config allows (`gh`/`glab`, `jira`/`github`/`none`,
       `slack`/`none`); never invoke other skills.
+- [ ] Primitives: "No guessing" block (AGENTS.md); no fallback defaults; incomplete reads
+      reported as incomplete; writes read back; every tool command run once for real
+      before shipping.
 - [ ] Confirmation gates marked mandatory where the skill posts, pushes, or mutates anything
       external.
 - [ ] New config keys? Update the schema, `config.example.json`, and affected machine-local

@@ -27,7 +27,8 @@ Shipping = merging the approved PR.
 2. Show the user PR title, target, and merge method (`release.merge_method` from config;
    ask once and offer to save it if unset). **Confirm before merging — DO NOT merge
    without confirmation.**
-3. If `release.announce_channel` is set, announce via the `chat` skill (confirm first).
+3. If `release.announce_channel` is set, announce via the `chat` skill (confirm first;
+   compose it as in "Announcements" below).
 
 ## Strategy: `tag`
 
@@ -101,3 +102,11 @@ git stash list | grep -q "ai-plugins-ship" && git stash pop "$(git stash list | 
 - Confirm release values (date, squad/train, branch name) before creating anything.
 - Confirm before every push, merge, or tag (per the universal gate rule).
 - Confirm before any announcement is sent; for manual announce, wait for the user's "posted".
+
+## Announcements
+
+Compose the text in the voice of `~/.cursor/skills/personas/ghostwriter.md` (plus
+`chat.language_note`, and `chat.writing_doc` when set), shaped with the `plain-writing`
+skill, and run ghostwriter's "Before sending" check on it. Only then hand the finished
+text to the `chat` skill. Branch, MR/PR URL, and tag come from the
+commands' own output in this run, not from memory.

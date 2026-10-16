@@ -71,6 +71,8 @@ Follow the `coding-standards` skill for anything the project rules don't cover.
 
 Implement the changes following the project's conventions. Match neighboring code patterns.
 
+**Do not guess or assume.** Every identifier, fallback, guard, default, and "this never happens" story needs a citation: a ticket acceptance criterion, a written decision, or a caller/schema you just read. If a vendor field is required and the ticket does not say which value to send, stop and ask. Do not invent a preferred key plus a fallback. Do not invent callers to justify a guard. Do not add defensive branches "just in case." No citation means the line does not ship. The `prove-it` skill (section A) has the full necessity and validity gates.
+
 ---
 
 ## Phase 3: Review-Verify Loop
@@ -111,6 +113,10 @@ never pre-check the rest.
 
 ### 5.2 Gate: confirm push + PR
 
+Before showing the description, run ghostwriter's "Before sending" check and the
+`plain-writing` self-test: no assumptions, every fact verified, names and links match
+the source. Do not present a description that fails.
+
 Show the user: `git log --oneline <base>..HEAD`, `git diff --stat <base>..HEAD`, the
 target branch, the PR/MR title, and the description. Ask to confirm pushing and creating
 the PR/MR. **DO NOT proceed without confirmation.**
@@ -150,15 +156,26 @@ Ticket:    <tracker url, if any>
 
 ## Phase 6: Announce for review
 
-If `chat.type` is not `none`: use the `chat` skill to post a review request (PR URL + title,
-composed per `chat.language_note`) to `chat.channel`. **Confirm the message before sending.**
+If `chat.type` is not `none`, post a review request to `chat.channel`:
+
+```
+<greeting per language_note> please review <PR_URL|TICKET-ID Title-without-brackets>
+```
+
+PR URL, ticket ID, and title are the values read back after creating the PR, not values
+from memory. Compose the text in the voice of `~/.cursor/skills/personas/ghostwriter.md` (plus
+`chat.language_note`, and `chat.writing_doc` when set), shaped with the `plain-writing`
+skill, and run ghostwriter's "Before sending" check on it. Only then hand the finished
+text to the `chat` skill. **Confirm the message before sending.**
 If the project has no chat, the workflow ends at the summary.
 
 ---
 
 ## Testing Steps Format
 
-Testing steps in the PR description should let a reviewer verify the change quickly.
+Write the PR description and the review-request message with the `plain-writing` skill
+(PR and chat shapes). Testing steps in the PR description should let a reviewer verify the
+change quickly.
 
 **Backend changes** — a runnable console/REPL script (numbered steps, copy-pasteable):
 

@@ -20,7 +20,12 @@ never corporate filler.
 
 Resolve the project config first (`.ai/config.json`, else
 `~/.cursor/state/ai-plugins/<project-dir-name>.json`; else run `setup`). Keys used:
-`source_control.*`, `verify.*`, `tracker.ticket_pattern`, `chat.language_note`.
+`source_control.*`, `verify.*`, `tracker.ticket_pattern`, `chat.language_note`,
+`chat.writing_doc`, `knowledge.*`, `extensions.review-followup`.
+
+If `extensions.review-followup` lists any skills, load them now: they carry the project's
+review bar, applied to every fix. If a listed path does not exist, **stop and tell the
+user**.
 
 ---
 
@@ -63,6 +68,14 @@ That's my read on the comments. Want me to go ahead, or adjust anything?
 For each FIX: read the file, make the minimal precise change, then run the `verify` skill
 scoped to the touched files. If tests fail, report and ask — don't auto-revert.
 
+Minimal means the smallest correct code, not the smallest diff. Prefer the fix that
+removes code. If the fix adds a guard or another branch to a method that already
+branches on the same thing, restructure instead (see `coding-standards`, "Adding a path
+next to existing code"). Bot findings get the same bar: a guard added to silence a bot
+still needs a named input. Before committing, run the `code-review` checklist on the
+whole method you touched, not just the changed lines, and fill the `prove-it`
+implementation proof table (section A) for the fix batch. Any ❌ → fix or delete first.
+
 ## Phase 4: Commit & push
 
 Use the `source-control` skill. Message format:
@@ -81,6 +94,10 @@ commit; unrelated fixes get separate commits. Show the commit message(s) and dif
 
 ### Confirmation gate (MANDATORY)
 
+Before showing them, run `prove-it` section C on each reply (read the code at the PR
+branch head, one proof row per factual sentence) and ghostwriter's "Before sending" check.
+Show the verification table above the drafts. Do not present a reply that fails either.
+
 Show all planned reply texts first:
 
 ```
@@ -95,9 +112,19 @@ Post via the `pull-request` skill: threaded replies, random 3-12s delays between
 
 Load and follow `~/.cursor/skills/personas/ghostwriter.md` — the voice contract for
 everything written as the user to humans (tone, fix/no-change reply patterns, the NEVER
-list). Layer the project's `chat.language_note` on top when set.
+list). Layer the project's `chat.language_note` on top when set. If `chat.writing_doc`
+is set, read it and follow its voice for this project.
 
-## Phase 6: Summary
+## Phase 6: Learn from the review
+
+For each human comment that led to a FIX, ask where it should have been caught: while
+planning, while implementing, or in self-review. If a written rule would have caught it
+and none exists, propose a one-line addition to the place that would have caught it:
+the knowledge base `conventions.md`, the project rules (`knowledge.rules_dir`), or a
+loaded extension skill. Show the proposed lines with the thread they come from. **Write
+nothing without confirmation.** Skip bot comments and one-off typos.
+
+## Phase 7: Summary
 
 ```
 Done! Pushed N commit(s), replied to M comment(s).

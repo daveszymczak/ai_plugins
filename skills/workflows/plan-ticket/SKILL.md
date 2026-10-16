@@ -17,7 +17,11 @@ Analyze a ticket and produce a concise technical implementation plan.
 
 Resolve the project config first (`.ai/config.json`, else
 `~/.cursor/state/ai-plugins/<project-dir-name>.json`; else run `setup`). Keys used:
-`tracker.*`, `knowledge.*`.
+`tracker.*`, `knowledge.*`, `chat.writing_doc`, `extensions.plan-ticket`.
+
+If `extensions.plan-ticket` lists any skills, load them now: they hold the project's
+domain rules and boundaries the plan must respect. If a listed skill path does not exist,
+**stop and tell the user**; never silently skip an extension.
 
 ## Workflow
 
@@ -26,6 +30,24 @@ Resolve the project config first (`.ai/config.json`, else
 Use the `tracker` skill: ID from user input, current branch, or ask; fetch summary,
 description, acceptance criteria, issue type, parent/epic, and linked tickets for context.
 If `tracker.type` is `none`, plan from the user's task description instead.
+
+Context pass, before writing anything (batch the reads):
+
+- **All comments** on the ticket, not just the latest: scope changes and decisions often
+  live only in threads. Newer comments beat older description text.
+- **Parent epic and siblings:** epic description and comments, every sibling's summary and
+  status, comments on siblings that define architecture or ordering. Note the critical
+  path: which siblings must land before or with this one.
+- **Linked docs:** open every URL in the ticket, epic, and relevant siblings (decision
+  pages, design docs, diagrams, linked commits). A ticket's paraphrase is not a substitute
+  for the doc; if a doc is auth-blocked, ask the user for it.
+- **Vendor docs:** fetch the public docs for the API objects, events, and test guides the
+  ticket depends on. Summarize only what changes this ticket's implementation.
+- **Prior plans:** if `knowledge.plans_dir` is set, read earlier plans for the same epic
+  or feature.
+
+A source you could not read goes under **Sources not reviewed** in the plan. Never skip
+one silently.
 
 ### 2. Analyze the codebase
 
@@ -39,7 +61,13 @@ to understand:
 - Module/domain boundaries — which package owns this (consult `knowledge.boundaries_doc`
   and `knowledge.context_doc` when set)
 - Existing tests, to understand expected behavior
-- Cross-boundary APIs if the change spans modules
+- Cross-boundary APIs if the change spans modules; for message-driven work, every
+  producer and consumer of the message type
+- Disabled, stubbed, or TODO paths: they often define rollout gates
+- Legacy flows the ticket asks to match ("same as the old flow"): read at least one
+  representative path before assuming parity
+- Multi-repo: grep shared symbols in each repo; behavior that exists only in a linked
+  commit and not on the default branch is a blocking prerequisite, not an assumption
 
 ### 3. Produce the plan
 
@@ -78,15 +106,33 @@ Key scenarios: happy path, error case, edge case.
 2. [Second — core logic]
 3. [Third — interface/UI]
 4. [Tests throughout]
+
+## Open questions
+- [...]
+
+## Sources reviewed / not reviewed
+- Read: [ticket + N comments, epic + M siblings, docs]
+- Not reviewed: [source, why, what it might change]
 ```
+
+If `knowledge.plans_dir` is set, save the plan there as `<ticket-id>-<kebab-slug>.plan.md`
+(confirm the filename first).
 
 ### 4. Post to the ticket (optional)
 
 Show the plan, then ask if the user wants it posted as a ticket comment. If yes, use the
-`tracker` skill (markdown format), prefixed with `## Technical Plan (generated)`.
+`tracker` skill (markdown format), prefixed with `## Technical Plan (generated)`. Shape
+the comment with the `plain-writing` skill ("Ticket or page comment") and run the "Before
+sending" check from `~/.cursor/skills/personas/ghostwriter.md`: no assumptions, every fact
+verified, names and links match the source. Do not post a comment that fails it.
+
+If the run also produces or rewrites a ticket description, shape it with the
+`plain-writing` skill (ticket shape: intro, scope, acceptance criteria, notes). If
+`chat.writing_doc` is set, read it first and use its examples.
 
 ## Guidelines
 
+- **Do not guess or assume.** Every identifier, fallback, guard, and default in the plan needs a citation: ticket AC, written decision, or a caller/schema you just read. If a required vendor field has no specified source, put it under Risks as an open question — do not pick a key and a fallback in the pseudocode.
 - **Technical, not verbose** — assume a senior engineer reads it
 - **Pseudocode over prose** — signatures and logic flow, not full implementations
 - **Follow existing patterns** — read neighboring files to match conventions

@@ -32,7 +32,8 @@
     "channel": null,
     "monitor_channels": [],
     "mention_user_id": null,
-    "language_note": null
+    "language_note": null,
+    "writing_doc": null
   },
   "verify": {
     "test": "npm test",
@@ -46,6 +47,7 @@
     "context_doc": null,
     "rules_dir": null,
     "boundaries_doc": null,
+    "plans_dir": null,
     "base_dir": ".ai/knowledge",
     "sources": {
       "code": true,

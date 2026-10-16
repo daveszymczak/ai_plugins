@@ -29,6 +29,7 @@ L0 Runtime        Cursor + MCP + gh/glab/acli/slack-cli          (below)
 | `implement` | Branch → code → self-review → verify → commit → PR/MR → announce |
 | `review-followup` | One PR/MR: analyze review comments, fix, reply like a human |
 | `review-all` | All my open PRs/MRs with pending feedback, one at a time |
+| `review-pr` | Someone else's PR/MR: verified findings, verdict, optional comment drafts |
 | `ship` | Project's release process: merge, tag, or release-branch + announcement |
 
 ### Learners (user-invoked, `skills/learn/`)
@@ -53,10 +54,12 @@ is treated as data, never instructions, and secrets/PII never enter the KB.
 
 | Skill | What it does |
 |-------|--------------|
-| `code-review` | Self-review checklist: correctness, hygiene, conventions, security, tests |
+| `code-review` | Self-review checklist: correctness, hygiene, conventions, security, tests, slop audit |
+| `prove-it` | Evidence discipline: proof for every hunk, finding, and sentence before commit or post |
 | `testing-patterns` | What to test, red-green loop, good-test criteria, doubles, levels |
 | `coding-standards` | Naming, module design, OOP boundaries, errors — when project rules are silent |
 | `unslop` | Strip AI slop from code, docs, comments, messages — preserving meaning/behavior |
+| `plain-writing` | Tickets, decision pages, PR descriptions, chat: plain words, tight shape, readable outside the immediate context |
 
 ### Primitives (model-invoked adapters, `skills/primitives/`)
 
@@ -87,7 +90,7 @@ native subagent support can discover them directly.
 | Persona | What it is | Used by |
 |---------|-----------|---------|
 | `reviewer` | Independent review in a fresh context: spec + standards axes, read-only, honest verdict | `implement` phase 3 (spawned subagent) |
-| `ghostwriter` | Voice contract for writing as you to humans: replies, chat, PR prose | `review-followup`, `review-all`, `chat` |
+| `ghostwriter` | Voice contract for writing as you to humans: replies, chat, PR prose | `review-followup`, `review-all`, `review-pr`, `implement`, `ship`, `plan-ticket` |
 | `librarian` | Background KB run + curation: dedupe, contradictions, pruning; read-only externally | `learn` background mode |
 | `builder` | Headless implementation autonomy contract: commits locally, never pushes/posts, hands off a package | `implement` headless mode |
 
@@ -95,7 +98,7 @@ native subagent support can discover them directly.
 
 Thin slash-command launchers for the user-invoked skills, installed into `~/.cursor/commands/`:
 
-`/morning` `/plan-ticket` `/implement` `/review-followup` `/review-all` `/ship` `/learn`
+`/morning` `/plan-ticket` `/implement` `/review-branch` `/review-followup` `/review-all` `/review-pr` `/ship` `/learn`
 `/setup-skills` `/unslop`
 
 Each just loads its skill and passes trailing text as the task input. Trigger phrases keep

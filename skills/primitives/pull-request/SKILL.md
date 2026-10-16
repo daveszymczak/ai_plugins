@@ -16,6 +16,24 @@ Adapter over `gh` and `glab`. Reads config keys: `source_control.{host,cli,proje
 Pick the section matching `source_control.host`. If the CLI is unauthenticated, say so and
 provide the payload (title/description) for manual paste instead of failing silently.
 
+**No guessing.** Every value you act on comes from config checked against the repo, from
+the CLI's output, or from the user:
+
+- **Which repo:** read it from the current remote (`gh repo view --json nameWithOwner -q
+  .nameWithOwner` / `glab repo view`). If it differs from `source_control.project` (or the
+  config holds only an org), use the remote's value only after saying so; if there is no
+  remote or several, ask.
+- **Which PR/MR:** the user's number/URL, else the one for the current branch (below).
+  None, or more than one open → ask. Never pick the most recent one.
+- **Target branch:** what the user or calling workflow says, else
+  `source_control.default_branch` once `git ls-remote --heads <remote> <branch>` shows it
+  exists. Missing → ask.
+- **Empty is not "none":** a list or thread fetch that hit a page cap, errored, or was
+  filtered is reported as incomplete, never as "no comments" / "no PRs".
+- **After every write** (create, update, reply) read the object back and report what
+  actually applied: reviewers, labels, assignee, the reply's URL. Anything the CLI ignored
+  or rejected is reported, not assumed.
+
 Temp files: always `mktemp` (e.g. `BODY_FILE=$(mktemp)`), never fixed `/tmp` names.
 Results >100 items: pass `per_page=100`/`--limit` and paginate if the count hits the cap.
 
@@ -23,13 +41,23 @@ Results >100 items: pass `per_page=100`/`--limit` and paginate if the count hits
 
 ## GitHub (`gh`)
 
+### Auth and current PR
+
+```bash
+gh auth status
+gh pr view --json number,url,state,headRefName,baseRefName   # PR for the current branch
+```
+
 ### Create
+
+Draft only when the user or the calling workflow asks for one.
 
 ```bash
 gh pr create --repo <project> --base <target_branch> --title "<title>" --body-file "$BODY_FILE" \
   $(for r in <reviewers>; do echo --reviewer "$r"; done) \
   $(for l in <labels>; do echo --label "$l"; done) \
   ${assignee:+--assignee "$assignee"}
+gh pr view --json url,reviewRequests,labels,assignees,isDraft   # read back
 ```
 
 ### List my open PRs
@@ -42,16 +70,28 @@ gh pr list --repo <project> --author "@me" --state open \
 ### Unresolved review threads for a PR
 
 ```bash
-gh api graphql -f query='query($owner:String!,$repo:String!,$pr:Int!){
+gh api graphql --paginate -f query='query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){
   repository(owner:$owner,name:$repo){ pullRequest(number:$pr){
-    reviewThreads(first:100){ nodes{ id isResolved path line
-      comments(first:50){ nodes{ id databaseId author{login} body createdAt } } } } } } }' \
+    reviewThreads(first:100, after:$endCursor){ pageInfo{ hasNextPage endCursor }
+      nodes{ id isResolved isOutdated path line
+        comments(first:100){ totalCount nodes{ id databaseId author{login} body createdAt } } } } } } }' \
   -f owner=<org> -f repo=<name> -F pr=$PR_NUMBER \
-  | jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false)]'
+  | jq -s '[.[].data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false)]'
 ```
 
-A thread is "new" (unanswered) when none of its comments are authored by the current user
-(`gh api user --jq .login`).
+If any thread's `comments.totalCount` exceeds the comments returned, say the thread was
+truncated. Report `isOutdated` threads too: outdated is not resolved.
+
+A thread awaits me when its **last** comment is not by the current user
+(`gh api user --jq .login`). A reviewer's follow-up after my reply counts as new.
+
+Feedback also lives outside threads. Fetch it and report it separately:
+
+```bash
+gh pr view $PR_NUMBER --json reviews,comments \
+  --jq '{reviews: [.reviews[] | select(.body != "") | {author: .author.login, state, body}],
+         comments: [.comments[] | {author: .author.login, body, createdAt}]}'
+```
 
 ### Reply to a thread
 
@@ -59,7 +99,8 @@ The REST replies endpoint needs the **numeric** `databaseId` of the thread's fir
 not the GraphQL node `id`:
 
 ```bash
-gh api "repos/<project>/pulls/$PR_NUMBER/comments/$COMMENT_DATABASE_ID/replies" -f body="REPLY_TEXT"
+gh api "repos/<project>/pulls/$PR_NUMBER/comments/$COMMENT_DATABASE_ID/replies" -f body="REPLY_TEXT" \
+  --jq '.html_url'   # report this URL; no URL = not posted
 ```
 
 ---
@@ -81,6 +122,9 @@ glab api --method PUT "projects/<pid>/merge_requests/$MR_IID" \
   $(for id in <reviewer_ids>; do echo -f "reviewer_ids[]=$id"; done) \
   -f "labels=<labels_csv>" \
   -f "description=$(cat "$BODY_FILE")"
+
+glab api "projects/<pid>/merge_requests/$MR_IID" \
+  | jq '{web_url, assignees: [.assignees[].username], reviewers: [.reviewers[].username], labels, draft}'   # read back
 ```
 
 ### List my open MRs
@@ -112,16 +156,21 @@ jq '[.[] | select(.individual_note == false) | select(.notes[0].system == false)
   line: (.notes[0].position.new_line // "N/A"), created_at: .notes[0].created_at
 }]' "$DISC_FILE"
 
-# "New" = no reply from me yet
+# Awaiting me = the last note is not mine (a reviewer's follow-up after my reply counts)
 jq '[.[] | select(.individual_note == false) | select(.notes[0].system == false)
   | select((.notes[0].resolved // false) | not)
-  | select([.notes[] | .author.username] | any(. == "'$GL_USER'") | not)] | length' "$DISC_FILE"
+  | select(.notes[-1].author.username != "'$GL_USER'")] | length' "$DISC_FILE"
+
+# Standalone (non-thread) comments are feedback too: report them separately
+jq '[.[] | select(.individual_note == true) | select(.notes[0].system == false)
+  | {author: .notes[0].author.username, body: .notes[0].body, created_at: .notes[0].created_at}]' "$DISC_FILE"
 ```
 
 To restrict to diff-anchored threads only, additionally filter
 `select(.notes[0].type == "DiffNote")`.
 
-MR for the current branch: `glab mr view` (parse `number:`), or ask the user.
+MR for the current branch: `glab mr view` (parse `number:`). No MR, or the output is
+ambiguous → ask the user.
 
 ### Reply to a thread
 
@@ -133,7 +182,8 @@ output and agent context):
 PAYLOAD=$(mktemp)
 jq -n --arg body "REPLY_TEXT" '{body: $body}' > "$PAYLOAD"
 glab api --method POST --header 'Content-Type: application/json' --input "$PAYLOAD" \
-  "projects/<pid>/merge_requests/$MR_IID/discussions/$DISCUSSION_ID/notes"
+  "projects/<pid>/merge_requests/$MR_IID/discussions/$DISCUSSION_ID/notes" \
+  | jq '{id, author: .author.username}'   # no id = not posted
 ```
 
 If the endpoint returns 400 "doesn't support new-style diff notes", the MR diff state is

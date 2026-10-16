@@ -82,7 +82,11 @@ stop, reported as such — never invent a value.
     "channel": null,               // default channel for review requests / announcements
     "monitor_channels": [],        // [{ "name": "#alerts", "id": "C123", "lookback_hours": 12 }]
     "mention_user_id": null,       // your member ID, for finding mentions
-    "language_note": null          // free-text tone/lingo note (e.g. greeting conventions)
+    "language_note": null,         // free-text tone/lingo note (e.g. greeting conventions)
+    "writing_doc": null            // optional path to a project markdown file: this person's
+                                   // voice and worked examples. Read by ghostwriter and
+                                   // plain-writing when set. Null everywhere else. Never
+                                   // put that file in the universal skills repo.
   },
 
   "verify": {
@@ -99,6 +103,8 @@ stop, reported as such — never invent a value.
     "rules_dir": null,             // project rules the agent must read before coding,
                                    // e.g. ".cursor/rules" or "AGENTS.md"
     "boundaries_doc": null,        // architecture/boundaries doc if the project has one
+    "plans_dir": null,             // where plan-ticket saves plans and reads prior ones,
+                                   // e.g. "docs/plans"; null = plans are not saved
 
     // Gathered knowledge base (built by the `learn` skills, read by all workflows).
     // Format: ~/.cursor/skills/learn/templates/knowledge-base.md (installed path).
@@ -146,8 +152,9 @@ stop, reported as such — never invent a value.
     "announce_method": null        // "webhook" | "message" | "manual"
   },
 
-  // Extra skills a workflow must load in THIS project (company process hooks).
-  // Key = workflow name, value = list of { skill, path, when }. `path` must exist —
+  // Extra skills a workflow must load in THIS project (company process hooks, team
+  // review bar). Key = workflow or skill name (implement, plan-ticket, review-followup,
+  // review-pr, code-review), value = list of { skill, path, when }. `path` must exist —
   // workflows stop and report when it doesn't (mandatory steps never silently skip).
   "extensions": {
     // "implement": [{ "skill": "compliance-review",

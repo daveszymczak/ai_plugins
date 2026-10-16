@@ -50,6 +50,12 @@ skills but never duplicate their logic.
 - **Domain skills and primitives** are model-invoked. The agent reaches for them when the
   task fits, or a workflow references them.
 - **Primitives never invoke other skills.** They read config, run their tool, return results.
+- **Primitives never guess.** Each one opens with a "No guessing" block. Config values are
+  checked against the live source before use (remote, branch, channel, ticket). A
+  missing, ambiguous, or contradictory value stops the step and is reported; there are
+  no fallback defaults. An empty, capped, or failed read is reported as incomplete, never
+  as "nothing there". Every write is read back and the actual result reported. Tool
+  commands written into a primitive are run once against a real target before they ship.
 
 ## SKILL.md format
 
