@@ -3,6 +3,15 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versions are informal milestones,
 not releases.
 
+## [0.12.0] - 2026-12-14
+
+### Added
+- `install.sh --target cursor|claude|all` (default `cursor`, unchanged behavior). The
+  `claude` target links skills into `~/.claude/skills/`, commands into
+  `~/.claude/commands/`, and subagent personas (`reviewer`, `builder`, `librarian`) into
+  `~/.claude/agents/`; `list`, `uninstall`, backups, and stale-link pruning cover it.
+  Warns when `~/.cursor/skills` is missing, since skill files reference that path.
+
 ## [0.11.0] - 2026-12-14
 
 ### Added

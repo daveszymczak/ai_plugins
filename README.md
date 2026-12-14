@@ -15,7 +15,7 @@ L3 Domain         review, testing, coding standards              skills/domain/
 L2 Primitives     branch, PR, tracker, chat, verify              skills/primitives/
 L1 Knowledge      config contract + doc templates                skills/meta/setup/references/
                   + per-project knowledge bases                  built by skills/learn/
-L0 Runtime        Cursor + MCP + gh/glab/acli/slack-cli          (below)
+L0 Runtime        Cursor / Claude Code + MCP + gh/glab/acli/slack-cli  (below)
 ```
 
 ## Catalog
@@ -139,6 +139,29 @@ employer or project.
 
 Symlinks mean `git pull` updates skills in place; install also prunes stale links left by
 renamed/removed skills. Restart Cursor after the first install.
+
+### Claude Code (this machine)
+
+```bash
+./scripts/install.sh --target all          # Cursor + Claude Code
+./scripts/install.sh list --target all
+./scripts/install.sh uninstall --target claude
+```
+
+The `claude` target links skills into `~/.claude/skills/`, commands into
+`~/.claude/commands/` (so `/deliver`, `/implement` and the rest work there too), and the
+subagent personas (`reviewer`, `builder`, `librarian`) into `~/.claude/agents/`.
+`ghostwriter` is a voice contract for the current context, not a subagent, so it is not
+linked as an agent.
+
+Use `--target all` rather than `--target claude` alone: skill files reference shared
+assets by `~/.cursor/skills/<name>/...`, so that install must exist on the machine too.
+Cursor (3.17+) also reads `~/.claude/skills/` and collapses the two copies into one.
+Workflows that use MCP servers (Atlassian, Slack) need those servers configured in Claude
+Code as well; `gh` and `glab` work as they are.
+
+Directories can be overridden with `CURSOR_SKILLS_DIR`, `CURSOR_COMMANDS_DIR`,
+`CLAUDE_SKILLS_DIR`, `CLAUDE_COMMANDS_DIR`, and `CLAUDE_AGENTS_DIR`.
 
 ### Other agents / other machines
 

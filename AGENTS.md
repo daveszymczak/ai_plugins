@@ -8,7 +8,8 @@ All project-specific values come from the per-project config
 **Portability rule:** skills must never reference this repo's clone path. Shared assets
 (personas, templates, references) live *inside* a skill directory and are referenced either
 relatively or via the installed path `~/.cursor/skills/<name>/...`, which is stable on any
-machine after `install.sh`.
+machine after `install.sh`. Claude Code installs (`install.sh --target all`) keep that path
+too, so the same reference works in both tools.
 
 ## Layer model
 
