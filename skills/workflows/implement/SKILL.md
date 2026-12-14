@@ -106,7 +106,8 @@ Multiple commits are fine when work is logically separable.
 
 ### 5.1 Generate the description
 
-Template: `review.pr_template` if set, else [templates/pr-description.md](templates/pr-description.md).
+Template: the `pull-request` skill's "Description template" procedure (`review.pr_template`,
+else the repo's own template, else [templates/pr-description.md](templates/pr-description.md)).
 Fill every variable; testing steps follow the format below. If the template contains
 checklists, check only items actually done in this session (e.g. tests written/run) —
 never pre-check the rest.

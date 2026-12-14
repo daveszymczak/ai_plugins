@@ -43,7 +43,8 @@ skills but never duplicate their logic.
   primitives (by name: "use the `pull-request` skill"), but never another workflow —
   they may only *hand off* to one as a suggested next action. Declared orchestrator
   exceptions: `learn` invokes the `learn-from-*` learners; `review-all` runs the
-  `review-followup` flow per PR/MR.
+  `review-followup` flow per PR/MR; `deliver` runs the `plan-ticket` flow when no plan
+  exists.
 - **Learners** (`skills/learn/`) follow workflow rules. All learners are read-only toward
   external systems and write only into the project's knowledge base
   (format: `skills/learn/learn/templates/knowledge-base.md`).

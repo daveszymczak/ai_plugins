@@ -77,6 +77,10 @@ to understand:
 ## Summary
 [2-3 sentences: what needs to change and why]
 
+## Expected outcome
+- [Observable behavior when done, checkable by a reviewer: "POST /x with an empty body
+  returns 422", not "validation is improved"]
+
 ## Changes
 
 ### 1. `path/to/file`
@@ -95,6 +99,9 @@ to understand:
 
 Key scenarios: happy path, error case, edge case.
 
+Manual scenarios (only what automated tests cannot prove):
+1. [Precondition] → [action] → [expected result]
+
 ## Migration
 [If needed: table, columns, type, index. Otherwise "None."]
 
@@ -102,10 +109,10 @@ Key scenarios: happy path, error case, edge case.
 - [...]
 
 ## Order
-1. [First change — usually data/schema]
-2. [Second — core logic]
-3. [Third — interface/UI]
-4. [Tests throughout]
+Each step is one commit that leaves the build green, with its tests in the same step.
+1. [First change, usually data/schema] | Done when: [test or command that proves it]
+2. [Second, core logic] | Done when: [...]
+3. [Third, interface/UI] | Done when: [...]
 
 ## Open questions
 - [...]
@@ -117,6 +124,9 @@ Key scenarios: happy path, error case, edge case.
 
 If `knowledge.plans_dir` is set, save the plan there as `<ticket-id>-<kebab-slug>.plan.md`
 (confirm the filename first).
+
+To build the plan step by step with reviews at every step, hand off to the `deliver`
+workflow (suggest it; do not start it).
 
 ### 4. Post to the ticket (optional)
 

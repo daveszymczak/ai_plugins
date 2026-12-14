@@ -3,8 +3,9 @@ name: pull-request
 description: >-
   PR/MR primitive: create, update, list, read review threads, check merge readiness, merge,
   and create releases via the CLI the project config selects (gh for GitHub, glab for
-  GitLab), including posting threaded reply notes. Model-invoked by workflows (implement,
-  review-followup, review-all, morning-routine, ship). Triggers on: create PR, create MR,
+  GitLab), including posting threaded reply notes and picking the description template.
+  Model-invoked by workflows (implement, deliver, review-followup, review-all,
+  morning-routine, ship). Triggers on: create PR, create MR, PR template,
   list my open MRs, fetch review comments, reply to review thread, unresolved discussions,
   merge PR, is PR ready to merge, create release.
 ---
@@ -12,7 +13,7 @@ description: >-
 # Pull Request
 
 Adapter over `gh` and `glab`. Reads config keys: `source_control.{host,cli,project,project_id,base_url,default_branch}`,
-`review.{assignee,assignee_id,reviewers,reviewer_ids,labels}`.
+`review.{assignee,assignee_id,reviewers,reviewer_ids,labels,pr_template}`.
 
 Pick the section matching `source_control.host`. If the CLI is unauthenticated, say so and
 provide the payload (title/description) for manual paste instead of failing silently.
@@ -37,6 +38,31 @@ the CLI's output, or from the user:
 
 Temp files: always `mktemp` (e.g. `BODY_FILE=$(mktemp)`), never fixed `/tmp` names.
 Results >100 items: pass `per_page=100`/`--limit` and paginate if the count hits the cap.
+
+## Description template
+
+Pick the template the description must follow, in this order, and report which one you
+used:
+
+1. `review.pr_template` from config. The path must exist; a missing file is reported,
+   never replaced silently by the next option.
+2. The repo's own template, committed on the target branch (matches are case-insensitive):
+
+   ```bash
+   git ls-tree -r --name-only "$REMOTE/<target_branch>" | grep -iE '^((\.github|docs)/)?pull_request_template\.md$|^\.github/pull_request_template/[^/]+\.md$|^\.gitlab/merge_request_templates/[^/]+\.md$'
+   ```
+
+   GitLab can also hold a default in project settings:
+   `glab api "projects/<pid>" | jq -r '.merge_requests_template // empty'`.
+   One match → use it. Several (a template directory, or files in more than one place) →
+   list them and ask; a GitLab `Default.md` is the default only when the user confirms.
+3. None of the above → the generic template at
+   `~/.cursor/skills/implement/templates/pr-description.md`.
+
+Keep the chosen template's headings, order, and checklists. Fill every section; a section
+that does not apply gets the template's own "N/A" convention, or "N/A" when it has none,
+instead of being deleted. Leave HTML comments that are instructions to the author out of
+the final body.
 
 ---
 

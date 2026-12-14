@@ -41,7 +41,8 @@
     "lint": "npm run lint",
     "lint_frontend": null,
     "typecheck": null,
-    "extra_checks": []
+    "extra_checks": [],
+    "static_analysis": null
   },
   "knowledge": {
     "context_doc": null,

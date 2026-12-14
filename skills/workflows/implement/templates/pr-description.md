@@ -1,6 +1,7 @@
 # Generic PR Description Template
 
-Used when the project config has no `review.pr_template`. Replace all `{{VARIABLES}}`.
+Used when the project config has no `review.pr_template` and the repo has no PR/MR
+template of its own (see the `pull-request` skill). Replace all `{{VARIABLES}}`.
 
 ## Template
 

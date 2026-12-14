@@ -34,6 +34,7 @@ stop, reported as such — never invent a value.
 | `tracker.ticket_pattern` | infer from recent branch names (`git branch -a`) |
 | `tracker.review_transition_id` | list the issue's transitions, match target status |
 | `verify.test/lint/typecheck` | `package.json` scripts, `Gemfile`, `Makefile` |
+| `verify.static_analysis` | the tools' own config in the repo: `.semgrep.yml`/`.semgrep/` (semgrep), `config/brakeman.yml` or a Rails app plus `brakeman` in `Gemfile.lock`, `.bandit`/`[tool.bandit]` in `pyproject.toml`, `.golangci.yml`, `eslint` security plugins in the eslint config, a `static`/`security` script in `package.json` or `Makefile`. Only tools the repo already configures |
 | `chat.monitor_channels[].id` | slack-cli channel search by name |
 
 ## Schema
@@ -95,7 +96,11 @@ stop, reported as such — never invent a value.
     "lint": null,                  // e.g. "bundle exec rubocop --force-exclusion {files}"
     "lint_frontend": null,
     "typecheck": null,             // e.g. "yarn check-types"
-    "extra_checks": []             // [{ "when": "cross-domain changes", "run": "./scripts/check.sh" }]
+    "extra_checks": [],            // [{ "when": "cross-domain changes", "run": "./scripts/check.sh" }]
+    "static_analysis": null        // run on request (deliver's whole-branch phase), e.g.
+                                   // [{ "name": "semgrep", "run": "semgrep --config .semgrep.yml {files}" },
+                                   //  { "name": "brakeman", "run": "bundle exec brakeman -q --no-pager" }]
+                                   // null = not configured yet (bootstrapped on first need)
   },
 
   "knowledge": {
@@ -153,7 +158,7 @@ stop, reported as such — never invent a value.
   },
 
   // Extra skills a workflow must load in THIS project (company process hooks, team
-  // review bar). Key = workflow or skill name (implement, plan-ticket, review-followup,
+  // review bar). Key = workflow or skill name (implement, deliver, plan-ticket, review-followup,
   // review-pr, code-review), value = list of { skill, path, when }. `path` must exist —
   // workflows stop and report when it doesn't (mandatory steps never silently skip).
   "extensions": {

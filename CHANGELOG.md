@@ -3,6 +3,24 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versions are informal milestones,
 not releases.
 
+## [0.11.0] - 2026-12-14
+
+### Added
+- `deliver` workflow and `/deliver`: plan (or analyze an existing plan) with an expected
+  outcome, steps with "Done when", and a test plan; one approval gate, then per step:
+  build, `verify`, `unslop`, two parallel reviewer subagents (`step-spec`,
+  `step-quality`), local commit. Then the test plan, static analysis, and four parallel
+  reviewers (`correctness`, `security`, `tests`, `completeness`); must-fix findings
+  become fix steps until clean (3-round limits, fail closed). PR/MR from the repo
+  template after a second gate. Machine-local state file for resume.
+- `reviewer` persona: optional `Scope` (step or branch) and `Focus` inputs; findings
+  outside the focus are still reported.
+- `verify`: static analysis gate (`verify.static_analysis`), run on request, findings in
+  changed lines reported separately; bootstrapped only from tools the repo configures.
+- `pull-request`: "Description template" procedure: `review.pr_template`, then the repo's
+  own PR/MR template on the target branch, then the generic one. `implement` uses it.
+- `plan-ticket`: `Expected outcome`, "Done when" per step, manual test scenarios.
+
 ## [0.10.4] - 2026-10-16
 
 ### Added

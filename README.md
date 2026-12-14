@@ -27,10 +27,17 @@ L0 Runtime        Cursor + MCP + gh/glab/acli/slack-cli          (below)
 | `morning-routine` | Daily briefing: chat mentions/alerts, PR review state, tracker work, priorities |
 | `plan-ticket` | Ticket → technical implementation plan (files, pseudocode, tests, order) |
 | `implement` | Branch → code → self-review → verify → commit → PR/MR → announce |
+| `deliver` | Plan (or analyze one) → steps, each verified, unslopped, reviewed by 2 agents, committed → test plan + static analysis + 4-agent review, fixes loop back → PR/MR from the repo template |
 | `review-followup` | One PR/MR: analyze review comments, fix, reply like a human |
 | `review-all` | All my open PRs/MRs with pending feedback, one at a time |
 | `review-pr` | Someone else's PR/MR: verified findings, verdict, optional comment drafts |
 | `ship` | Project's release process: merge, tag, or release-branch + announcement |
+
+`implement` vs `deliver`: `implement` fits a change that lands in one commit. `deliver`
+fits multi-step work: it asks for two approvals only (the plan, then push + PR/MR),
+commits each reviewed step locally, and keeps a machine-local state file
+(`~/.cursor/state/ai-plugins/deliver/`) so `/deliver` on the same branch resumes where it
+stopped.
 
 ### Learners (user-invoked, `skills/learn/`)
 
@@ -89,7 +96,7 @@ native subagent support can discover them directly.
 
 | Persona | What it is | Used by |
 |---------|-----------|---------|
-| `reviewer` | Independent review in a fresh context: spec + standards axes, read-only, honest verdict | `implement` phase 3 (spawned subagent) |
+| `reviewer` | Independent review in a fresh context: spec + standards axes (or one focus), read-only, honest verdict | `implement` phase 3, `deliver` phases 2-3 (spawned subagents) |
 | `ghostwriter` | Voice contract for writing as you to humans: replies, chat, PR prose | `review-followup`, `review-all`, `review-pr`, `implement`, `ship`, `plan-ticket` |
 | `librarian` | Background KB run + curation: dedupe, contradictions, pruning; read-only externally | `learn` background mode |
 | `builder` | Headless implementation autonomy contract: commits locally, never pushes/posts, hands off a package | `implement` headless mode |
@@ -98,7 +105,7 @@ native subagent support can discover them directly.
 
 Thin slash-command launchers for the user-invoked skills, installed into `~/.cursor/commands/`:
 
-`/morning` `/plan-ticket` `/implement` `/review-branch` `/review-followup` `/review-all` `/review-pr` `/ship` `/learn`
+`/morning` `/plan-ticket` `/implement` `/deliver` `/review-branch` `/review-followup` `/review-all` `/review-pr` `/ship` `/learn`
 `/setup-skills` `/unslop`
 
 Each just loads its skill and passes trailing text as the task input. Trigger phrases keep
@@ -155,6 +162,7 @@ Per primitive, only what the project's config actually selects:
 | Slack MCP | `chat.post_tool: mcp`, or reading fallback | chat, learn-from-chat |
 | Datadog MCP | `knowledge.sources.observability.datadog` set | learn-from-observability |
 | `sentry-cli` or Sentry MCP | `knowledge.sources.observability.sentry` set | learn-from-observability |
+| The repo's own static analysis tools (semgrep, brakeman, bandit, golangci-lint, ...) | `verify.static_analysis` set | verify (called by deliver) |
 | Atlassian MCP (Confluence) | `knowledge.sources.docs.type: confluence` | learn-from-docs |
 
 ## Status & known issues

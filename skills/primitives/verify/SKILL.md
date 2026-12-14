@@ -2,14 +2,15 @@
 name: verify
 description: >-
   Verification primitive: run the project's test, lint, and typecheck commands from config
-  against changed files, plus any conditional extra checks. Model-invoked by workflows
-  (implement, review-followup). Triggers on: run tests, lint changed files, verify changes,
-  typecheck, run project checks.
+  against changed files, plus any conditional extra checks and, on request, static
+  analysis. Model-invoked by workflows (implement, deliver, review-followup). Triggers on:
+  run tests, lint changed files, verify changes, typecheck, run project checks, static
+  analysis.
 ---
 
 # Verify
 
-Runs the project's own quality gates. Reads config keys: `verify.{test,test_frontend,lint,lint_frontend,typecheck,extra_checks}`.
+Runs the project's own quality gates. Reads config keys: `verify.{test,test_frontend,lint,lint_frontend,typecheck,extra_checks,static_analysis}`.
 
 Placeholders in command templates: `{files}` = space-separated changed files matching the
 command's stack, `{name}` = test-name pattern for the changed code.
@@ -56,6 +57,23 @@ never "verified".
    against the diff; if it applies, run `run` and treat failure as blocking. If you cannot
    tell from the diff whether `when` applies, ask; never skip it silently.
 
+## Static analysis
+
+Runs only when the caller asks for it (e.g. `deliver` before its whole-branch review). Each
+`verify.static_analysis` entry is `{ "name", "run" }`; `run` may use `{files}`. Run every
+entry against the files in scope and save the full output to a `mktemp` file for the
+caller.
+
+- Report findings **in changed lines** separately from findings elsewhere in the changed
+  files. Only the first group belongs to this change; give the second as a count.
+- A tool that exits non-zero because it found issues is a finding list, not "not run".
+  A tool that could not start is "not run", with the error.
+- Key absent or `null`: bootstrap per the config schema. Look for the tools' own config
+  files in the repo (listed in the schema's resolution hints), show the commands you
+  would add, and persist them only after the user confirms. Nothing found, or the user
+  declines: report "static analysis: not configured". Never run a tool the repo does not
+  configure.
+
 ## Reporting
 
 Report each gate with the exact command run, its exit code, and pass/fail, with the
@@ -72,4 +90,5 @@ lint:      pass  (rubocop app/x.rb, exit 0)
 typecheck: not configured
 tests:     FAIL  (bin/test test/x_test.rb, exit 1) <failing lines>
 extra:     not run: <check> (when unclear, asked)
+static:    semgrep: 2 in changed lines, 5 elsewhere (semgrep --config .semgrep.yml {files}, exit 1, <output file>)
 ```
