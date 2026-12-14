@@ -1,11 +1,12 @@
 ---
 name: pull-request
 description: >-
-  PR/MR primitive: create, update, list, and read review threads on pull/merge requests
-  via the CLI the project config selects (gh for GitHub, glab for GitLab), including
-  posting threaded reply notes. Model-invoked by workflows (implement, review-followup,
-  review-all, morning-routine, ship). Triggers on: create PR, create MR, list my open MRs,
-  fetch review comments, reply to review thread, unresolved discussions.
+  PR/MR primitive: create, update, list, read review threads, check merge readiness, merge,
+  and create releases via the CLI the project config selects (gh for GitHub, glab for
+  GitLab), including posting threaded reply notes. Model-invoked by workflows (implement,
+  review-followup, review-all, morning-routine, ship). Triggers on: create PR, create MR,
+  list my open MRs, fetch review comments, reply to review thread, unresolved discussions,
+  merge PR, is PR ready to merge, create release.
 ---
 
 # Pull Request
@@ -85,7 +86,7 @@ truncated. Report `isOutdated` threads too: outdated is not resolved.
 A thread awaits me when its **last** comment is not by the current user
 (`gh api user --jq .login`). A reviewer's follow-up after my reply counts as new.
 
-Feedback also lives outside threads. Fetch it and report it separately:
+Feedback also lives outside threads. Fetch it and report it separately. These are not threads:
 
 ```bash
 gh pr view $PR_NUMBER --json reviews,comments \
@@ -93,14 +94,65 @@ gh pr view $PR_NUMBER --json reviews,comments \
          comments: [.comments[] | {author: .author.login, body, createdAt}]}'
 ```
 
-### Reply to a thread
+### Which comment can take a reply
+
+Two different objects. Read the URL, or the endpoint that returned the id, before posting. If you cannot tell which one it is, stop. Do not guess.
+
+- A **review thread** comment sits on the diff. Its URL contains `#discussion_r`, and `GET repos/<project>/pulls/comments/<id>` returns it. This is the only GitHub comment you may reply to, and only with the replies call below. Pass the numeric id of the thread's first comment, not the id of a reply.
+- A **conversation** comment sits on the PR timeline. Its URL contains `#issuecomment-`, and `GET repos/<project>/issues/comments/<id>` returns it. The API cannot nest a reply under it. Do not `POST` a new issue comment, a quote, or any other timeline comment as a stand-in. Stop and give the user the exact text to paste with the Reply button on that comment.
+
+### Reply to a review thread
 
 The REST replies endpoint needs the **numeric** `databaseId` of the thread's first comment —
 not the GraphQL node `id`:
 
 ```bash
 gh api "repos/<project>/pulls/$PR_NUMBER/comments/$COMMENT_DATABASE_ID/replies" -f body="REPLY_TEXT" \
-  --jq '.html_url'   # report this URL; no URL = not posted
+  --jq '{html_url, in_reply_to: .in_reply_to_id}'   # no html_url = not posted
+```
+
+Read that URL back. It must contain `#discussion_r`, and `in_reply_to` must be the thread's first comment id. A URL with `#issuecomment-` is a timeline comment, which this step forbids. Delete it, then hand the same text back for the Reply button. Do not post another timeline comment.
+
+```bash
+gh api --method DELETE "repos/<project>/issues/comments/$COMMENT_ID"
+```
+
+### Merge readiness
+
+```bash
+gh pr view $PR_NUMBER --repo <project> \
+  --json state,isDraft,reviewDecision,mergeable,mergeStateStatus,headRefOid
+gh pr checks $PR_NUMBER --repo <project> --required --json name,state,bucket   # exit 8 = pending
+```
+
+Ready only when `state` is `OPEN`, `isDraft` is false, `mergeStateStatus` is `CLEAN`, and
+every required check has `bucket: "pass"`. `mergeable: MERGEABLE` alone is not enough:
+branch protection can still report `BLOCKED`. `UNKNOWN` means GitHub is still computing;
+read again, never treat it as ready. Report anything else (`BLOCKED`, `BEHIND`, `DIRTY`,
+`UNSTABLE`, `REVIEW_REQUIRED`, pending or failed checks) as it is and stop. Keep
+`headRefOid` for the merge.
+
+### Merge
+
+The method (`merge`, `squash`, `rebase`) comes from the calling workflow. Pin the head
+read during the readiness check, so a push after it makes the merge fail instead of
+merging unreviewed commits:
+
+```bash
+gh pr merge $PR_NUMBER --repo <project> --<method> --match-head-commit "$HEAD_SHA"
+gh pr view $PR_NUMBER --repo <project> --json state,mergedAt,mergeCommit   # read back
+```
+
+Merged only when `state` is `MERGED`; report `mergeCommit.oid`. Do not pass `--admin` or
+`--auto` unless the user asks for that exact flag.
+
+### Release
+
+The tag must already be pushed (`source-control` skill). Notes go through a `mktemp` file:
+
+```bash
+gh release create "$TAG" --repo <project> --verify-tag --title "$TAG" --notes-file "$NOTES_FILE"
+gh release view "$TAG" --repo <project> --json url,tagName,isDraft,targetCommitish   # read back
 ```
 
 ---
@@ -174,9 +226,12 @@ ambiguous → ask the user.
 
 ### Reply to a thread
 
-Always post threaded discussion notes, never top-level comments. Post via `glab api` with a
-JSON payload file — never extract the token into a shell variable (it leaks into command
-output and agent context):
+Always post threaded discussion notes, never top-level comments. A standalone note
+(`individual_note == true`) has no discussion to reply in. Do not create a new top-level
+note as a stand-in. Hand that text to the user.
+
+Post via `glab api` with a JSON payload file — never extract the token into a shell
+variable (it leaks into command output and agent context):
 
 ```bash
 PAYLOAD=$(mktemp)
@@ -195,4 +250,27 @@ When posting several replies, add random 3-12s delays between them:
 
 ```bash
 sleep $((RANDOM % 10 + 3))
+```
+
+### Merge readiness, merge, release
+
+Not yet run against a real GitLab project. Before the first use in a session, read
+`glab api --help` and the GitLab API docs for these endpoints, and follow them over this
+page.
+
+```bash
+# Readiness: ready only when state == "opened", draft == false,
+# detailed_merge_status == "mergeable". Anything else → report as it is and stop.
+glab api "projects/<pid>/merge_requests/$MR_IID" \
+  | jq '{state, draft, detailed_merge_status, sha}'
+
+# Merge, pinned to the sha read above. squash=true only for method "squash".
+glab api --method PUT "projects/<pid>/merge_requests/$MR_IID/merge" -f "sha=$HEAD_SHA"
+glab api "projects/<pid>/merge_requests/$MR_IID" | jq '{state, merge_commit_sha}'   # read back: "merged"
+
+# Release for an already pushed tag
+PAYLOAD=$(mktemp)
+jq -n --arg tag "$TAG" --rawfile notes "$NOTES_FILE" '{tag_name: $tag, name: $tag, description: $notes}' > "$PAYLOAD"
+glab api --method POST --header 'Content-Type: application/json' --input "$PAYLOAD" \
+  "projects/<pid>/releases" | jq '{tag_name, _links}'   # no tag_name = not created
 ```

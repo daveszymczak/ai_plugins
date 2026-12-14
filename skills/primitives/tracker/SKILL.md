@@ -50,21 +50,25 @@ once per session via `getAccessibleAtlassianResources` (match on the site URL), 
 it in every call. Passing the hostname directly also works in current MCP versions — the
 lookup is the reliable path.
 
-- **Read a ticket**: `Atlassian-getJiraIssue` — summary, description, acceptance criteria,
-  issue type, parent/epic, and the `comment` field (check its `total` against the comments
-  returned; fetch the rest if they differ). Fetch linked tickets too when they add context.
-- **Search my sprint**: `Atlassian-searchJiraIssuesUsingJql` with
+- **Read a ticket**: `getJiraIssue` — summary, description, acceptance criteria, issue
+  type, parent/epic. It embeds at most 20 comments; read them all with
+  `listJiraIssueComments` (`maxResults` ≤ 100, raise `startAt` until `isLast`) and check
+  the count fetched against `total`. Fetch linked tickets too when they add context.
+- **Search my sprint**: `searchJiraIssuesUsingJql` with
   `assignee = currentUser() AND sprint in openSprints() ORDER BY priority DESC, status ASC`
-  (fields: summary, status, priority, issuetype).
+  (fields: summary, status, priority, issuetype). Follow `nextPageToken` until `isLast`.
 - **My tickets in review**: same tool,
   `assignee = currentUser() AND status = '<tracker.review_status>' ORDER BY updated DESC`.
-- **Comment**: `Atlassian-addCommentToJiraIssue` (contentFormat: markdown).
-- **Transition to review**: `Atlassian-transitionJiraIssue` with
-  `transition: { id: "<tracker.review_transition_id>" }` (numeric transition ID; if only
-  `review_status` is configured, list the issue's transitions first and use the one whose
-  target status matches exactly; none or several → ask). If the transition fails, read the
-  ticket's current status and report the error and the status as they are (do not assume
-  "already in review"). Never block the calling workflow on this.
+- **Comment**: `addOrEditJiraIssueComment` with `issueIdOrKey`, `commentBody`, and
+  `contentFormat: "markdown"`. Report the returned comment id.
+- **Transition to review**: list the transitions first with
+  `executeRead({ name: "listJiraIssueTransitions", cloudId, inputs: { issueIdOrKey } })`.
+  Use `tracker.review_transition_id` only if it is in that list; with only `review_status`
+  configured, use the one transition whose `to.name` matches it exactly (none or
+  several → ask). Then `transitionJiraIssue` with `transition: { id: "<id>" }` and report
+  the status it returns. If the transition fails, read the ticket's current status and
+  report the error and the status as they are (do not assume "already in review"). Never
+  block the calling workflow on this.
 
 ## Jira, `tracker.tool: "acli"`
 

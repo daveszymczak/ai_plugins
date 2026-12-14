@@ -106,3 +106,26 @@ scratch files. When `git status` shows untracked files you didn't create, ask.
 - After pushing, confirm the remote has the commit: `git rev-parse HEAD` equals
   `git rev-parse @{upstream}`. A rejected or partial push is reported verbatim, never
   retried with force.
+
+## Tag and push a tag
+
+The version and the commit come from the calling workflow, confirmed by the user.
+
+```bash
+git rev-parse --verify --quiet "refs/tags/$TAG" && echo "$TAG exists locally"
+git ls-remote --tags "$REMOTE" "refs/tags/$TAG"   # any output = taken on the remote
+git tag -a "$TAG" -m "$TAG" "$COMMIT"
+git push "$REMOTE" "refs/tags/$TAG"
+git ls-remote --tags "$REMOTE" "refs/tags/$TAG^{}"   # read back: must print $COMMIT
+```
+
+A tag that already exists → stop and ask; never move or overwrite a tag.
+
+## Diff base for review
+
+Review diffs compare against `$REMOTE/$DEFAULT`, resolved as in "Create a work branch":
+
+```bash
+git fetch "$REMOTE"
+git diff "$REMOTE/$DEFAULT"   # two-dot form: includes staged and unstaged work
+```

@@ -95,8 +95,8 @@ dropped. Uncertain is never a blocker.
 For anything the user might post or act on: review replies, review comments, triage
 summaries, commit messages, PR descriptions, chat messages, "you should reply with...".
 
-1. **Gather.** Read the cited code at the relevant HEAD (`git show origin/<branch>:path`,
-   not the default branch, not memory). Grep every symbol you will name. Open any link the
+1. **Gather.** Read the cited code at the relevant HEAD (`git show "<remote>/<branch>:path"`
+   after a fetch, with the remote the branch tracks; not the default branch, not memory). Grep every symbol you will name. Open any link the
    other person sent and confirm it describes the same thing. Read the ticket for scope.
 2. **Draft.** One draft per thread or item. Only the claims the item needs.
 3. **Double-check.** Split each draft into sentences and give each factual sentence a

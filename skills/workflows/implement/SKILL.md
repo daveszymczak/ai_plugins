@@ -85,9 +85,9 @@ Repeat until everything passes.
    changed files. Fix and re-run until green. **Do not proceed with failing checks.**
 3. **Independent review** (recommended for non-trivial changes): spawn a subagent with
    `~/.cursor/skills/personas/reviewer.md` as its persona. Write the full diff —
-   **including uncommitted work** — to a file first
-   (`git diff "origin/<default_branch>" > "$(mktemp -t review-diff)"`; two-dot form diffs
-   against the working tree, so staged and unstaged changes are covered). Give the subagent
+   **including uncommitted work** — to a file first: the `source-control` skill's
+   "Diff base for review" (`git diff "$REMOTE/$DEFAULT" > "$(mktemp -t review-diff)"`).
+   Give the subagent
    only: that diff file, the ticket, the project config path, and paths to
    `knowledge.rules_dir` + the KB's `conventions.md` and `codebase.md` — NOT this
    conversation. Address blocking findings, loop back to step 2.
@@ -123,7 +123,7 @@ the PR/MR. **DO NOT proceed without confirmation.**
 
 ### 5.3 Push and create
 
-Push via the `source-control` skill (`git push -u origin HEAD`), then use the
+Push via the `source-control` skill (`git push -u "$REMOTE" HEAD`), then use the
 `pull-request` skill: create against the target branch with `review.reviewers`,
 `review.labels`, and `review.assignee` from config, then apply the full description.
 
@@ -135,8 +135,10 @@ prereview) before announcing.
 ### 5.5 Transition the ticket
 
 If the tracker supports it (`tracker.review_transition_id` or `tracker.review_status`
-set), use the `tracker` skill to move the ticket to review. Failure here is logged,
-never blocking.
+set), show the ticket, its current status, and the target status, and ask to confirm.
+**DO NOT transition without confirmation.** Then use the `tracker` skill to move the
+ticket to review and report the status it reads back. Failure here is reported, never
+blocking.
 
 ### 5.6 Summary
 

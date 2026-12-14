@@ -54,8 +54,8 @@ remains undecided. Never "improve" a codebase's conventions mid-task.
 - A new engine, vendor, or strategy next to an old one gets its own method or class.
   Choose it once at the top (`if new_path then new_results else old_results`), then let
   each path read straight through.
-- Leave the old path as it was. If you have to change it, the diff against main should
-  show why.
+- Leave the old path as it was. If you have to change it, the diff against the base
+  branch should show why.
 - If a function gains a second `if new_path` or `x ? new : old` on the same condition,
   split it.
 

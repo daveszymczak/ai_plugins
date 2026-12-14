@@ -106,7 +106,7 @@ Here are the replies I'd post. Look good?
 
 **DO NOT post without explicit user confirmation.**
 
-Post via the `pull-request` skill: threaded replies, random 3-12s delays between them.
+Post via the `pull-request` skill: threaded replies only, random 3-12s delays between them. A conversation comment on the PR timeline is not a thread. That skill will not post one, and you do not post one yourself. Show that text for the user to paste with Reply.
 
 ### Reply style
 

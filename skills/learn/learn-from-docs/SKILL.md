@@ -21,12 +21,16 @@ The KB entry is a 1-5 line summary + link — the doc stays the primary source.
 
 ## Fetching
 
-### Confluence (Atlassian MCP, cloudId = site)
+### Confluence (Atlassian MCP)
+
+Resolve the `cloudId` once via `getAccessibleAtlassianResources` (match on the site URL).
 
 - Start from `seed_pages` (fetch each by title/URL), then search the configured `spaces`
   for: architecture, runbook, onboarding, ADR/decision, glossary, deployment, incident.
-  Use `Atlassian-searchConfluenceUsingCql` (e.g. `space = KEY AND title ~ "runbook"`) and
-  `Atlassian-getConfluencePage`. No spaces configured → search the site for pages linking
+  Use `searchConfluence` with a `cql` query (e.g. `space = KEY AND title ~ "runbook"`,
+  `limit` ≤ 100; while `hasMore` is true, pass the returned `cursor`) and read each page with
+  `getConfluenceContent` (`contentId` or `contentUrl`, `detail: "full"`,
+  `content_format: "markdown"`; the version date is in `metadata.version.createdAt`). No spaces configured → search the site for pages linking
   to the repo/project name and ask the user to confirm which spaces matter (persist to config).
 - Follow links one hop from seed pages; stop there unless a page is clearly canonical.
 

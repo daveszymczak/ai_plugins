@@ -121,7 +121,8 @@ If `knowledge.plans_dir` is set, save the plan there as `<ticket-id>-<kebab-slug
 ### 4. Post to the ticket (optional)
 
 Show the plan, then ask if the user wants it posted as a ticket comment. If yes, use the
-`tracker` skill (markdown format), prefixed with `## Technical Plan (generated)`. Shape
+`tracker` skill, prefixed with `## Technical plan`; the tracker skill sets the format
+the tool needs (markdown for the MCP, ADF for acli). Shape
 the comment with the `plain-writing` skill ("Ticket or page comment") and run the "Before
 sending" check from `~/.cursor/skills/personas/ghostwriter.md`: no assumptions, every fact
 verified, names and links match the source. Do not post a comment that fails it.
